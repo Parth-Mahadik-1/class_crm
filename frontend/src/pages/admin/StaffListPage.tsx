@@ -1,0 +1,496 @@
+import {
+  Eye,
+  History,
+  KeyRound,
+  Pencil,
+  Plus,
+  Power,
+  RotateCcw,
+  Search,
+} from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import {
+  ConfirmDialog,
+  CredentialsModal,
+  DataTable,
+  FormSelect,
+  HistoryModal,
+  StatusBadge,
+  type TableColumn,
+} from "../../components";
+import { useToast } from "../../hooks/useToast";
+import { AdminLayout } from "../../layouts/AdminLayout";
+import {
+  fetchStaffHistory,
+  fetchStaffList,
+  resetStaffPassword,
+  undoStaff,
+  updateStaffStatus,
+  type GeneratedCredentials,
+  type HistoryEntry,
+  type PaginationMeta,
+  type StaffRecord,
+} from "../../services/accountService";
+import { getApiErrorMessage } from "../../utils/errors";
+import { formatDate } from "../../utils/formatters";
+
+export function StaffListPage() {
+  const { showToast } = useToast();
+  const [searchParams] = useSearchParams();
+  const initialStatus = searchParams.get("status");
+  const [staffMembers, setStaffMembers] = useState<StaffRecord[]>([]);
+  const [pagination, setPagination] = useState<PaginationMeta>({
+    page: 1,
+    per_page: 10,
+    total: 0,
+    pages: 1,
+  });
+
+  const [searchInput, setSearchInput] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
+  const [status, setStatus] = useState(
+    initialStatus === "active" || initialStatus === "inactive"
+      ? initialStatus
+      : "all"
+  );
+  const [page, setPage] = useState(1);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<StaffRecord | null>(null);
+  const [statusBusy, setStatusBusy] = useState(false);
+
+  const [historyTarget, setHistoryTarget] = useState<StaffRecord | null>(null);
+  const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+
+  const [undoTarget, setUndoTarget] = useState<StaffRecord | null>(null);
+  const [undoBusy, setUndoBusy] = useState(false);
+
+  const [resetTarget, setResetTarget] = useState<StaffRecord | null>(null);
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetCredentials, setResetCredentials] = useState<{
+    name: string;
+    credentials: GeneratedCredentials;
+  } | null>(null);
+
+  const loadStaff = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetchStaffList({
+        search: appliedSearch || undefined,
+        status: status === "all" ? undefined : status,
+        page,
+        per_page: 10,
+      });
+      setStaffMembers(res.staff);
+      setPagination(res.pagination);
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Unable to load staff accounts."));
+    } finally {
+      setLoading(false);
+    }
+  }, [appliedSearch, status, page]);
+
+  useEffect(() => {
+    loadStaff();
+  }, [loadStaff]);
+
+  const openHistory = useCallback(async (row: StaffRecord) => {
+    setHistoryTarget(row);
+    setHistoryLoading(true);
+    setHistoryError(null);
+    try {
+      setHistoryEntries(await fetchStaffHistory(row.id));
+    } catch (err) {
+      setHistoryError(getApiErrorMessage(err, "Unable to load history."));
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, []);
+
+  async function handleConfirmStatusChange() {
+    if (!confirmTarget) return;
+    const nextActive = !confirmTarget.is_active;
+    setStatusBusy(true);
+    try {
+      const updated = await updateStaffStatus(confirmTarget.id, nextActive);
+      setStaffMembers((prev) =>
+        prev.map((row) => (row.id === updated.id ? updated : row))
+      );
+      showToast({
+        type: "success",
+        title: nextActive ? "Staff activated" : "Staff deactivated",
+        message: `${updated.full_name} is now ${nextActive ? "active" : "inactive"}.`,
+      });
+      setConfirmTarget(null);
+    } catch (err) {
+      showToast({
+        type: "error",
+        title: "Status update failed",
+        message: getApiErrorMessage(err),
+      });
+    } finally {
+      setStatusBusy(false);
+    }
+  }
+
+  async function handleConfirmUndo() {
+    if (!undoTarget || undoBusy) return;
+    setUndoBusy(true);
+    try {
+      const reverted = await undoStaff(undoTarget.id);
+      setStaffMembers((prev) =>
+        prev.map((row) => (row.id === reverted.id ? reverted : row))
+      );
+      setUndoTarget(null);
+      if (historyTarget && historyTarget.id === reverted.id) {
+        setHistoryEntries(await fetchStaffHistory(reverted.id));
+      }
+      showToast({
+        type: "success",
+        title: "Last edit undone",
+        message: `${reverted.full_name} was reverted and recorded in history.`,
+      });
+    } catch (err) {
+      showToast({
+        type: "error",
+        title: "Undo failed",
+        message: getApiErrorMessage(err),
+      });
+    } finally {
+      setUndoBusy(false);
+    }
+  }
+
+  async function handleConfirmResetPassword() {
+    if (!resetTarget || resetBusy) return;
+    setResetBusy(true);
+    try {
+      const { staff: updated, credentials } = await resetStaffPassword(
+        resetTarget.id
+      );
+      setStaffMembers((prev) =>
+        prev.map((row) => (row.id === updated.id ? updated : row))
+      );
+      setResetTarget(null);
+      setResetCredentials({ name: updated.full_name, credentials });
+      showToast({
+        type: "success",
+        title: "Password reset",
+        message: `New temporary password generated for ${updated.full_name}.`,
+      });
+    } catch (err) {
+      showToast({
+        type: "error",
+        title: "Password reset failed",
+        message: getApiErrorMessage(err),
+      });
+    } finally {
+      setResetBusy(false);
+    }
+  }
+
+  const columns = useMemo<TableColumn<StaffRecord>[]>(
+    () => [
+      {
+        key: "staff_code",
+        header: "Staff ID",
+        render: (row) => (
+          <span className="font-mono text-xs font-semibold text-slate-900">
+            {row.staff_code}
+          </span>
+        ),
+      },
+      {
+        key: "full_name",
+        header: "Full Name",
+        render: (row) => (
+          <Link
+            to={`/admin/staff/${row.id}`}
+            className="font-medium text-indigo-700 hover:underline"
+          >
+            {row.full_name}
+          </Link>
+        ),
+      },
+      {
+        key: "login_id",
+        header: "Login ID",
+        render: (row) => (
+          <span className="font-mono text-xs text-slate-700">
+            {row.login_id}
+          </span>
+        ),
+      },
+      {
+        key: "contact_number",
+        header: "Contact Number",
+        render: (row) => row.contact_number,
+      },
+      {
+        key: "email",
+        header: "Email",
+        render: (row) => row.email,
+      },
+      {
+        key: "status",
+        header: "Status",
+        render: (row) => <StatusBadge active={row.is_active} />,
+      },
+      {
+        key: "created_at",
+        header: "Created Date",
+        render: (row) => (
+          <span className="whitespace-nowrap text-xs text-slate-500">
+            {formatDate(row.created_at)}
+          </span>
+        ),
+      },
+      {
+        key: "actions",
+        header: "Actions",
+        render: (row) => (
+          <div className="flex items-center gap-1">
+            <Link
+              to={`/admin/staff/${row.id}`}
+              title="View staff"
+              aria-label={`View ${row.full_name}`}
+              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            >
+              <Eye className="h-3.5 w-3.5" />
+            </Link>
+            <Link
+              to={`/admin/staff/${row.id}/edit`}
+              title="Edit staff"
+              aria-label={`Edit ${row.full_name}`}
+              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => openHistory(row)}
+              title="History"
+              aria-label={`History for ${row.full_name}`}
+              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            >
+              <History className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setUndoTarget(row)}
+              title="Undo last edit"
+              aria-label={`Undo last edit for ${row.full_name}`}
+              className="rounded-lg border border-amber-200 p-1.5 text-amber-700 hover:bg-amber-50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setResetTarget(row)}
+              title="Reset password"
+              aria-label={`Reset password for ${row.full_name}`}
+              className="rounded-lg border border-indigo-200 p-1.5 text-indigo-600 hover:bg-indigo-50"
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmTarget(row)}
+              title={row.is_active ? "Deactivate staff" : "Activate staff"}
+              aria-label={
+                row.is_active
+                  ? `Deactivate ${row.full_name}`
+                  : `Activate ${row.full_name}`
+              }
+              className={`rounded-lg border p-1.5 ${
+                row.is_active
+                  ? "border-rose-200 text-rose-600 hover:bg-rose-50"
+                  : "border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+              }`}
+            >
+              <Power className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ),
+      },
+    ],
+    [openHistory]
+  );
+
+  return (
+    <AdminLayout
+      title="Staff"
+      subtitle="Create, view, edit, undo, and manage staff accounts."
+      breadcrumbs={[
+        { label: "Dashboard", to: "/admin/dashboard" },
+        { label: "Staff" },
+      ]}
+      actions={
+        <Link
+          to="/admin/staff/new"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+        >
+          <Plus className="h-4 w-4" />
+          Create Staff
+        </Link>
+      }
+    >
+      <div className="space-y-4">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setPage(1);
+              setAppliedSearch(searchInput.trim());
+            }}
+            className="grid gap-3 sm:grid-cols-3"
+          >
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="staff-search"
+                className="block text-sm font-medium text-slate-700"
+              >
+                Search
+              </label>
+              <div className="mt-1.5 flex gap-2">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
+                  <input
+                    id="staff-search"
+                    type="text"
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                    placeholder="Name or Staff ID..."
+                    className="block min-h-[44px] w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="min-h-[44px] rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  Search
+                </button>
+              </div>
+            </div>
+
+            <FormSelect
+              id="filter-staff-status"
+              label="Status"
+              value={status}
+              options={[
+                { value: "all", label: "All statuses" },
+                { value: "active", label: "Active" },
+                { value: "inactive", label: "Inactive" },
+              ]}
+              onChange={(e) => {
+                setStatus(e.target.value);
+                setPage(1);
+              }}
+            />
+          </form>
+        </div>
+
+        {error && (
+          <div
+            role="alert"
+            className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          >
+            {error}
+          </div>
+        )}
+
+        <DataTable
+          columns={columns}
+          data={staffMembers}
+          keyExtractor={(row) => row.id}
+          loading={loading}
+          loadingMessage="Loading staff accounts..."
+          emptyTitle="No staff accounts found"
+          emptyDescription="Create a new staff account or adjust your search and filter criteria."
+          emptyAction={
+            <Link
+              to="/admin/staff/new"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+            >
+              <Plus className="h-4 w-4" />
+              Create Staff
+            </Link>
+          }
+          pagination={{
+            page: pagination.page,
+            totalPages: pagination.pages,
+            totalItems: pagination.total,
+            onPageChange: setPage,
+          }}
+        />
+      </div>
+
+      <HistoryModal
+        open={Boolean(historyTarget)}
+        title={`${historyTarget?.full_name ?? "Staff"} — Change History`}
+        entries={historyEntries}
+        loading={historyLoading}
+        error={historyError}
+        canUndo
+        onRequestUndo={() => {
+          if (historyTarget) setUndoTarget(historyTarget);
+        }}
+        onClose={() => setHistoryTarget(null)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(undoTarget)}
+        title="Undo Last Edit?"
+        message={`Revert ${undoTarget?.full_name}'s last edit or status change and record an 'undo' entry in change history?`}
+        confirmLabel="Confirm Undo"
+        variant="primary"
+        loading={undoBusy}
+        onConfirm={handleConfirmUndo}
+        onCancel={() => setUndoTarget(null)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(confirmTarget)}
+        title={
+          confirmTarget?.is_active
+            ? "Deactivate Staff Account?"
+            : "Activate Staff Account?"
+        }
+        message={
+          confirmTarget?.is_active
+            ? `Deactivating ${confirmTarget.full_name} (${confirmTarget.staff_code}) will immediately block sign-in and end any active session.`
+            : `Activate ${confirmTarget?.full_name} (${confirmTarget?.staff_code}) so they can sign in again?`
+        }
+        confirmLabel={confirmTarget?.is_active ? "Deactivate" : "Activate"}
+        variant={confirmTarget?.is_active ? "danger" : "primary"}
+        loading={statusBusy}
+        onConfirm={handleConfirmStatusChange}
+        onCancel={() => setConfirmTarget(null)}
+      />
+      <ConfirmDialog
+        open={Boolean(resetTarget)}
+        title="Reset Staff Password?"
+        message={`Generate a new temporary password for ${resetTarget?.full_name} (${resetTarget?.staff_code})? Their old password and active sessions will stop working immediately.`}
+        confirmLabel="Reset Password"
+        variant="primary"
+        loading={resetBusy}
+        onConfirm={handleConfirmResetPassword}
+        onCancel={() => setResetTarget(null)}
+      />
+
+      <CredentialsModal
+        open={Boolean(resetCredentials)}
+        accountName={resetCredentials?.name ?? ""}
+        roleLabel="Staff"
+        title="Password Reset — Hand Over New Credentials"
+        credentials={resetCredentials?.credentials ?? null}
+        onClose={() => setResetCredentials(null)}
+      />
+    </AdminLayout>
+  );
+}

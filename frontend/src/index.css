@@ -1,0 +1,140 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --crm-sidebar-bg: #e8ecf6;
+  --crm-sidebar-border: #d5dced;
+  --crm-sidebar-hover: #dce2f0;
+  --crm-sidebar-text: #334155;
+  --crm-sidebar-muted: #64748b;
+  --crm-sidebar-active-bg: #ffffff;
+  --crm-sidebar-active-text: #3730a3;
+
+  --crm-content-bg: #f8fafc;
+  --crm-surface-bg: #ffffff;
+  --crm-surface-border: #e2e8f0;
+
+  --crm-text-primary: #0f172a;
+  --crm-text-secondary: #475569;
+  --crm-text-muted: #64748b;
+
+  --crm-accent: #4f46e5;
+  --crm-accent-hover: #4338ca;
+  --crm-accent-soft: #eef2ff;
+  --crm-status-online: #10b981;
+}
+
+html,
+body,
+a,
+button,
+input,
+select,
+textarea,
+label,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+body {
+  background-color: var(--crm-content-bg);
+  color: var(--crm-text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Keep inputs, dropdowns, and textareas at >= 16px so iOS Safari does not auto-zoom on focus */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  font-size: max(16px, 1rem) !important;
+}
+
+/* Visible keyboard focus ring (WCAG 2.2 AA) */
+:focus-visible {
+  outline: 2px solid var(--crm-accent);
+  outline-offset: 2px;
+}
+
+/* Micro-interactions: transform, opacity, colour & shadow only (150-200ms ease-out) */
+button,
+a {
+  transition:
+    transform 150ms ease-out,
+    background-color 150ms ease-out,
+    color 150ms ease-out,
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out,
+    opacity 150ms ease-out;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.crm-card-lift {
+  transition:
+    transform 180ms ease-out,
+    box-shadow 180ms ease-out,
+    border-color 180ms ease-out,
+    background-color 180ms ease-out;
+}
+
+.crm-card-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.14);
+}
+
+.crm-card-lift:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+.crm-nav-item .crm-nav-icon {
+  transition: transform 160ms ease-out;
+}
+
+.crm-nav-item:hover .crm-nav-icon {
+  transform: translateX(2px);
+}
+
+.crm-row-hover {
+  transition: background-color 150ms ease-out;
+}
+
+.crm-row-hover:hover {
+  background-color: rgba(238, 242, 255, 0.55);
+}
+
+@keyframes crmFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.crm-page-enter {
+  animation: crmFadeIn 180ms ease-out;
+}
+
+.crm-panel-enter {
+  animation: crmFadeIn 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  button:not(:disabled):active,
+  .crm-card-lift:hover,
+  .crm-card-lift:active,
+  .crm-nav-item:hover .crm-nav-icon {
+    transform: none !important;
+  }
+}
