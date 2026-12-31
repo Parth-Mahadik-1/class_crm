@@ -362,7 +362,7 @@ export function BatchesPage() {
         key: "name",
         header: "Batch Name",
         render: (row) => (
-          <span className="font-medium text-slate-900">{row.name}</span>
+          <span className="font-semibold text-[#2B010B]">{row.name}</span>
         ),
       },
       {
@@ -374,7 +374,7 @@ export function BatchesPage() {
         key: "students_count",
         header: "Students",
         render: (row) => (
-          <span className="text-xs font-medium text-slate-600">
+          <span className="text-xs font-medium tabular-nums text-[#5C464A]">
             {row.students_count}
           </span>
         ),
@@ -396,7 +396,7 @@ export function BatchesPage() {
                 onClick={() => openEditModal(row)}
                 title="Edit batch"
                 aria-label={`Edit ${row.name}`}
-                className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                className="rounded-lg border border-[#E5DDD8] p-1.5 text-[#5C464A] hover:border-[#FF6B7A] hover:bg-[#FFE7EA] hover:text-[#2B010B]"
               >
                 <Pencil className="h-3.5 w-3.5" />
               </button>
@@ -405,7 +405,7 @@ export function BatchesPage() {
                 onClick={() => openHistory(row)}
                 title="History"
                 aria-label={`History for ${row.name}`}
-                className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                className="rounded-lg border border-[#E5DDD8] p-1.5 text-[#5C464A] hover:border-[#FF6B7A] hover:bg-[#FFE7EA] hover:text-[#2B010B]"
               >
                 <History className="h-3.5 w-3.5" />
               </button>
@@ -414,7 +414,7 @@ export function BatchesPage() {
                 onClick={() => setUndoTarget(row)}
                 title="Undo last edit"
                 aria-label={`Undo last edit for ${row.name}`}
-                className="rounded-lg border border-amber-200 p-1.5 text-amber-700 hover:bg-amber-50"
+                className="rounded-lg border border-[#FF6B7A]/60 p-1.5 text-[#8F001A] hover:bg-[#FFE7EA]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
@@ -429,8 +429,8 @@ export function BatchesPage() {
                 }
                 className={`rounded-lg border p-1.5 ${
                   row.is_active
-                    ? "border-rose-200 text-rose-600 hover:bg-rose-50"
-                    : "border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+                    ? "border-[#FF6B7A]/70 text-[#D4193C] hover:bg-[#FFE7EA]"
+                    : "border-[#2B010B]/30 text-[#2B010B] hover:bg-[#2B010B] hover:text-white"
                 }`}
               >
                 <Power className="h-3.5 w-3.5" />
@@ -441,7 +441,7 @@ export function BatchesPage() {
                   onClick={() => setDeleteTarget(row)}
                   title="Delete unused batch"
                   aria-label={`Delete ${row.name}`}
-                  className="rounded-lg border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                  className="rounded-lg border border-[#FF6B7A]/70 p-1.5 text-[#D4193C] hover:bg-[#FFE7EA]"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -464,20 +464,20 @@ export function BatchesPage() {
       ]}
     >
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="crm-surface min-w-0 rounded-2xl border p-4 sm:p-5 lg:col-span-1">
-          <h2 className="crm-section-title text-glacier-950">
+        <section className="crm-surface min-w-0 rounded-2xl border border-[#E5DDD8] p-4 sm:p-5 lg:col-span-1">
+          <h2 className="crm-section-title text-[#2B010B]">
             Add New Batch
           </h2>
-          <p className="mt-1 text-xs text-[var(--crm-text-muted)]">
+          <p className="mt-1 text-xs text-[#857074]">
             Batch names must be unique within the same standard.
           </p>
 
           {standards.length === 0 && !loading ? (
-            <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
+            <div className="mt-4 rounded-xl border border-[#FF6B7A]/60 bg-[#FFE7EA]/70 p-3.5 text-xs text-[#540012]">
               Create at least one{" "}
               <Link
                 to="/admin/standards"
-                className="font-semibold underline hover:text-amber-700"
+                className="font-semibold underline hover:text-[#8F001A]"
               >
                 Standard
               </Link>{" "}
@@ -508,10 +508,10 @@ export function BatchesPage() {
                 {...register("name")}
               />
 
-              <label className="flex items-center gap-2 text-sm text-slate-700">
+              <label className="flex min-h-[44px] items-center gap-2 text-sm text-[#2B010B]">
                 <input
                   type="checkbox"
-                  className="h-4 w-4 rounded border-glacier-200 text-glacier-600 focus:ring-glacier-400"
+                  className="h-4 w-4 rounded border-[#E5DDD8] accent-[#540012]"
                   {...register("is_active")}
                 />
                 <span>Active batch</span>
@@ -530,7 +530,7 @@ export function BatchesPage() {
         </section>
 
         <section className="min-w-0 space-y-4 lg:col-span-2">
-          <div className="crm-surface rounded-2xl border p-4">
+          <div className="crm-surface rounded-2xl border border-[#E5DDD8] p-4">
             <div className="max-w-xs">
               <FormSelect
                 id="filter-standard"
@@ -546,7 +546,7 @@ export function BatchesPage() {
           {loadError && (
             <div
               role="alert"
-              className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+              className="rounded-xl border border-[#FF6B7A] bg-[#FFE7EA] px-4 py-3 text-sm font-medium text-[#540012]"
             >
               {loadError}
             </div>
@@ -570,24 +570,25 @@ export function BatchesPage() {
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-base font-semibold text-slate-900">
+                      <p className="truncate text-base font-semibold text-[#2B010B]">
                         {row.name}
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-600">
+                      <p className="mt-0.5 text-xs text-[#5C464A]">
                         {row.standard_name ?? "—"} ·{" "}
                         <span className="tabular-nums">
-                          {row.students_count} {row.students_count === 1 ? "student" : "students"}
+                          {row.students_count}{" "}
+                          {row.students_count === 1 ? "student" : "students"}
                         </span>
                       </p>
                     </div>
                     <StatusBadge active={row.is_active} />
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5">
+                  <div className="flex flex-wrap items-center gap-2 border-t border-[#E5DDD8]/80 pt-2.5">
                     <button
                       type="button"
                       onClick={() => openEditModal(row)}
                       aria-label={`Edit ${row.name}`}
-                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[#E5DDD8] px-2.5 text-xs font-medium text-[#5C464A] hover:bg-[#FFE7EA] hover:text-[#2B010B]"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -595,7 +596,7 @@ export function BatchesPage() {
                       type="button"
                       onClick={() => openHistory(row)}
                       aria-label={`History for ${row.name}`}
-                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[#E5DDD8] px-2.5 text-xs font-medium text-[#5C464A] hover:bg-[#FFE7EA] hover:text-[#2B010B]"
                     >
                       <History className="h-3.5 w-3.5" />
                     </button>
@@ -603,18 +604,22 @@ export function BatchesPage() {
                       type="button"
                       onClick={() => setUndoTarget(row)}
                       aria-label={`Undo last edit for ${row.name}`}
-                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-amber-200 px-2.5 text-xs font-medium text-amber-700 hover:bg-amber-50"
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[#FF6B7A]/60 px-2.5 text-xs font-medium text-[#8F001A] hover:bg-[#FFE7EA]"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setStatusTarget(row)}
-                      aria-label={row.is_active ? `Deactivate ${row.name}` : `Reactivate ${row.name}`}
+                      aria-label={
+                        row.is_active
+                          ? `Deactivate ${row.name}`
+                          : `Reactivate ${row.name}`
+                      }
                       className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border px-2.5 text-xs font-medium ${
                         row.is_active
-                          ? "border-rose-200 text-rose-600 hover:bg-rose-50"
-                          : "border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+                          ? "border-[#FF6B7A]/70 text-[#D4193C] hover:bg-[#FFE7EA]"
+                          : "border-[#2B010B]/30 text-[#2B010B] hover:bg-[#2B010B] hover:text-white"
                       }`}
                     >
                       <Power className="h-3.5 w-3.5" />
@@ -624,7 +629,7 @@ export function BatchesPage() {
                         type="button"
                         onClick={() => setDeleteTarget(row)}
                         aria-label={`Delete ${row.name}`}
-                        className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-rose-200 px-2.5 text-xs font-medium text-rose-600 hover:bg-rose-50"
+                        className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[#FF6B7A]/70 px-2.5 text-xs font-medium text-[#D4193C] hover:bg-[#FFE7EA]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -639,16 +644,16 @@ export function BatchesPage() {
 
       {editingBatch && (
         <div
-          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-3 sm:p-4"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-[#2B010B]/45 p-3 backdrop-blur-[3px] sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="edit-batch-title"
         >
-          <div className="crm-panel-enter w-full max-w-md rounded-2xl border border-slate-200 bg-white p-4 shadow-xl sm:p-6">
+          <div className="crm-panel-enter w-full max-w-md rounded-2xl border border-[#E5DDD8] bg-white p-4 shadow-[var(--shadow-glacier-lg)] sm:p-6">
             <div className="flex items-center justify-between">
               <h2
                 id="edit-batch-title"
-                className="text-lg font-bold text-slate-900"
+                className="text-lg font-bold text-[#2B010B]"
               >
                 Edit Batch
               </h2>
@@ -656,7 +661,7 @@ export function BatchesPage() {
                 type="button"
                 onClick={() => setEditingBatch(null)}
                 aria-label="Close edit batch"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#857074] hover:bg-[#FFE7EA] hover:text-[#2B010B]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -687,10 +692,10 @@ export function BatchesPage() {
                 error={editForm.formState.errors.name?.message}
                 {...editForm.register("name")}
               />
-              <label className="flex min-h-[44px] items-center gap-2 text-sm text-slate-700">
+              <label className="flex min-h-[44px] items-center gap-2 text-sm text-[#2B010B]">
                 <input
                   type="checkbox"
-                  className="h-4 w-4 rounded border-glacier-200 text-glacier-600 focus:ring-glacier-400"
+                  className="h-4 w-4 rounded border-[#E5DDD8] accent-[#540012]"
                   {...editForm.register("is_active")}
                 />
                 <span>Active batch (offered for new students)</span>
@@ -699,7 +704,7 @@ export function BatchesPage() {
                 <button
                   type="button"
                   onClick={() => setEditingBatch(null)}
-                  className="min-h-[44px] rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="min-h-[44px] rounded-xl border border-[#E5DDD8] bg-white px-4 py-2 text-sm font-medium text-[#2B010B] hover:bg-[#FFE7EA]"
                 >
                   Cancel
                 </button>

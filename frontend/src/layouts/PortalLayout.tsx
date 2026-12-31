@@ -4,7 +4,7 @@ import { useAuth } from "../hooks/useAuth";
 import {
   AppShellLayout,
   type BreadcrumbItem,
-  type NavItem,
+  type NavGroup,
 } from "./AppShellLayout";
 
 interface PortalLayoutProps {
@@ -18,16 +18,32 @@ interface PortalLayoutProps {
   children: ReactNode;
 }
 
-const STAFF_NAV_ITEMS: NavItem[] = [
-  { to: "/staff/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/staff/attendance", label: "Attendance", icon: ClipboardCheck },
-  { to: "/staff/profile", label: "Profile", icon: UserCircle },
+const STAFF_NAV_GROUPS: NavGroup[] = [
+  {
+    label: "Daily Sessions",
+    items: [
+      { to: "/staff/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { to: "/staff/attendance", label: "Attendance", icon: ClipboardCheck },
+    ],
+  },
+  {
+    label: "Account",
+    items: [{ to: "/staff/profile", label: "Profile", icon: UserCircle }],
+  },
 ];
 
-const STUDENT_NAV_ITEMS: NavItem[] = [
-  { to: "/student/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/student/attendance", label: "Attendance", icon: ClipboardCheck },
-  { to: "/student/profile", label: "Profile", icon: UserCircle },
+const STUDENT_NAV_GROUPS: NavGroup[] = [
+  {
+    label: "Daily Sessions",
+    items: [
+      { to: "/student/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { to: "/student/attendance", label: "Attendance", icon: ClipboardCheck },
+    ],
+  },
+  {
+    label: "Account",
+    items: [{ to: "/student/profile", label: "Profile", icon: UserCircle }],
+  },
 ];
 
 export function PortalLayout({
@@ -47,7 +63,7 @@ export function PortalLayout({
     <AppShellLayout
       consoleName={isStaff ? "Staff Console" : "Student Console"}
       roleLabel={isStaff ? "Staff" : "Student"}
-      navItems={isStaff ? STAFF_NAV_ITEMS : STUDENT_NAV_ITEMS}
+      navGroups={isStaff ? STAFF_NAV_GROUPS : STUDENT_NAV_GROUPS}
       profilePath={isStaff ? "/staff/profile" : "/student/profile"}
       title={title}
       subtitle={subtitle}

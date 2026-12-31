@@ -8,7 +8,7 @@ interface WelcomeCurtainProps {
 }
 
 /**
- * Full-screen BBM-style post-login greeting:
+ * Full-screen ClassDesk post-login greeting:
  * First name rises letter-by-letter over Cherry Cola ambient blobs,
  * then an expanding circular wipe reveals the warm workspace canvas.
  */
@@ -38,30 +38,33 @@ export function WelcomeCurtain({ name, onComplete }: WelcomeCurtainProps) {
 
       <div className="relative h-full overflow-hidden">
         <div className="bbm-welcome-out flex min-h-full flex-col justify-end px-6 pb-[16vh] sm:justify-center sm:px-[8vw] sm:pb-0">
+          <p className="bbm-welcome-line mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#FFE7EA]/80">
+            ClassDesk · Academic Workspace
+          </p>
           <h1
             role="status"
             aria-label={`Welcome ${first}`}
-            className="font-semibold leading-none tracking-[-0.05em]"
+            className="font-semibold leading-none tracking-[-0.04em]"
           >
             <span
               aria-hidden="true"
-              className="bbm-welcome-line block text-white/75"
-              style={{ fontSize: "clamp(38px, 6.5vw, 88px)" }}
+              className="bbm-welcome-line block font-display text-[#FFE7EA]/90"
+              style={{ fontSize: "clamp(38px, 6.2vw, 84px)" }}
             >
-              Welcome
+              Welcome,
             </span>
             <span
               aria-hidden="true"
-              className="-mx-[0.08em] block overflow-hidden whitespace-nowrap px-[0.08em] pb-[0.22em] pt-[0.06em] text-white"
+              className="-mx-[0.08em] block overflow-hidden whitespace-nowrap px-[0.08em] pb-[0.24em] pt-[0.06em] text-white"
               style={{
-                fontSize: `min(${Math.floor(136 / Math.max(letters.length, 5))}vw, 200px)`,
+                fontSize: `min(${Math.floor(136 / Math.max(letters.length, 5))}vw, 192px)`,
               }}
             >
               {letters.map((letter, idx) => (
                 <span
                   key={`${letter}-${idx}`}
                   className="glacier-welcome-letter"
-                  style={{ animationDelay: `${0.18 + idx * 0.06}s` }}
+                  style={{ animationDelay: `${0.16 + idx * 0.055}s` }}
                 >
                   {letter}
                 </span>

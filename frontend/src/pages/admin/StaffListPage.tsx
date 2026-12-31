@@ -200,7 +200,7 @@ export function StaffListPage() {
         key: "staff_code",
         header: "Staff ID",
         render: (row) => (
-          <span className="font-mono text-xs font-semibold text-slate-900">
+          <span className="font-mono text-xs font-semibold text-[#2B010B]">
             {row.staff_code}
           </span>
         ),
@@ -211,7 +211,7 @@ export function StaffListPage() {
         render: (row) => (
           <Link
             to={`/admin/staff/${row.id}`}
-            className="font-medium text-glacier-600 hover:text-glacier-800 hover:underline"
+            className="font-semibold text-[#540012] hover:text-[#8F001A] hover:underline"
           >
             {row.full_name}
           </Link>
@@ -221,7 +221,7 @@ export function StaffListPage() {
         key: "login_id",
         header: "Login ID",
         render: (row) => (
-          <span className="font-mono text-xs text-slate-700">
+          <span className="font-mono text-xs text-[#5C464A]">
             {row.login_id}
           </span>
         ),
@@ -229,7 +229,9 @@ export function StaffListPage() {
       {
         key: "contact_number",
         header: "Contact Number",
-        render: (row) => row.contact_number,
+        render: (row) => (
+          <span className="tabular-nums">{row.contact_number}</span>
+        ),
       },
       {
         key: "email",
@@ -245,7 +247,7 @@ export function StaffListPage() {
         key: "created_at",
         header: "Created Date",
         render: (row) => (
-          <span className="whitespace-nowrap text-xs text-slate-500">
+          <span className="whitespace-nowrap text-xs text-[#857074]">
             {formatDate(row.created_at)}
           </span>
         ),
@@ -259,7 +261,7 @@ export function StaffListPage() {
               to={`/admin/staff/${row.id}`}
               title="View staff"
               aria-label={`View ${row.full_name}`}
-              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              className="rounded-lg border border-[#E5DDD8] p-1.5 text-[#5C464A] hover:border-[#FF6B7A] hover:bg-[#FFE7EA] hover:text-[#2B010B]"
             >
               <Eye className="h-3.5 w-3.5" />
             </Link>
@@ -267,7 +269,7 @@ export function StaffListPage() {
               to={`/admin/staff/${row.id}/edit`}
               title="Edit staff"
               aria-label={`Edit ${row.full_name}`}
-              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              className="rounded-lg border border-[#E5DDD8] p-1.5 text-[#5C464A] hover:border-[#FF6B7A] hover:bg-[#FFE7EA] hover:text-[#2B010B]"
             >
               <Pencil className="h-3.5 w-3.5" />
             </Link>
@@ -276,7 +278,7 @@ export function StaffListPage() {
               onClick={() => openHistory(row)}
               title="History"
               aria-label={`History for ${row.full_name}`}
-              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              className="rounded-lg border border-[#E5DDD8] p-1.5 text-[#5C464A] hover:border-[#FF6B7A] hover:bg-[#FFE7EA] hover:text-[#2B010B]"
             >
               <History className="h-3.5 w-3.5" />
             </button>
@@ -285,7 +287,7 @@ export function StaffListPage() {
               onClick={() => setUndoTarget(row)}
               title="Undo last edit"
               aria-label={`Undo last edit for ${row.full_name}`}
-              className="rounded-lg border border-amber-200 p-1.5 text-amber-700 hover:bg-amber-50"
+              className="rounded-lg border border-[#FF6B7A]/60 p-1.5 text-[#8F001A] hover:bg-[#FFE7EA]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
@@ -294,7 +296,7 @@ export function StaffListPage() {
               onClick={() => setResetTarget(row)}
               title="Reset password"
               aria-label={`Reset password for ${row.full_name}`}
-              className="rounded-lg border border-glacier-200 p-1.5 text-glacier-600 hover:bg-glacier-50"
+              className="rounded-lg border border-[#E5DDD8] p-1.5 text-[#540012] hover:border-[#FF6B7A] hover:bg-[#FFE7EA]"
             >
               <KeyRound className="h-3.5 w-3.5" />
             </button>
@@ -309,8 +311,8 @@ export function StaffListPage() {
               }
               className={`rounded-lg border p-1.5 ${
                 row.is_active
-                  ? "border-rose-200 text-rose-600 hover:bg-rose-50"
-                  : "border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+                  ? "border-[#FF6B7A]/70 text-[#D4193C] hover:bg-[#FFE7EA]"
+                  : "border-[#2B010B]/30 text-[#2B010B] hover:bg-[#2B010B] hover:text-white"
               }`}
             >
               <Power className="h-3.5 w-3.5" />
@@ -341,7 +343,7 @@ export function StaffListPage() {
       }
     >
       <div className="space-y-4">
-        <div className="crm-surface rounded-2xl border p-4">
+        <div className="crm-surface rounded-2xl border border-[#E5DDD8] p-4">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -353,25 +355,25 @@ export function StaffListPage() {
             <div className="sm:col-span-2">
               <label
                 htmlFor="staff-search"
-                className="block text-sm font-medium text-slate-700"
+                className="block text-sm font-medium text-[#2B010B]"
               >
                 Search
               </label>
               <div className="mt-1.5 flex gap-2">
                 <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
+                  <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-[#857074]" />
                   <input
                     id="staff-search"
                     type="text"
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
                     placeholder="Name or Staff ID..."
-                    className="block min-h-[44px] w-full rounded-xl border border-glacier-200 bg-white py-2 pl-9 pr-3 text-sm text-glacier-950 placeholder-slate-400 focus:border-glacier-600 focus:outline-none focus:ring-2 focus:ring-glacier-400/30"
+                    className="block min-h-[44px] w-full rounded-xl border border-[#E5DDD8] bg-white py-2 pl-9 pr-3 text-sm text-[#2B010B] placeholder-[#857074] focus:border-[#8F001A] focus:outline-none focus:ring-2 focus:ring-[#FF6B7A]/25"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="min-h-[44px] rounded-xl border border-glacier-200 bg-glacier-50/70 px-3.5 py-2 text-sm font-medium text-glacier-950 hover:bg-glacier-100/70"
+                  className="min-h-[44px] rounded-xl border border-[#E5DDD8] bg-[#FAF8F5] px-3.5 py-2 text-sm font-semibold text-[#2B010B] hover:border-[#FF6B7A] hover:bg-[#FFE7EA] hover:text-[#540012]"
                 >
                   Search
                 </button>
@@ -398,7 +400,7 @@ export function StaffListPage() {
         {error && (
           <div
             role="alert"
-            className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+            className="rounded-xl border border-[#FF6B7A] bg-[#FFE7EA] px-4 py-3 text-sm font-medium text-[#540012]"
           >
             {error}
           </div>
@@ -427,31 +429,31 @@ export function StaffListPage() {
                 <div className="min-w-0">
                   <Link
                     to={`/admin/staff/${row.id}`}
-                    className="block truncate text-base font-semibold text-glacier-600 hover:text-glacier-800 hover:underline"
+                    className="block truncate text-base font-semibold text-[#540012] hover:text-[#8F001A] hover:underline"
                   >
                     {row.full_name}
                   </Link>
-                  <p className="mt-0.5 font-mono text-xs text-slate-600">
+                  <p className="mt-0.5 font-mono text-xs text-[#5C464A]">
                     {row.staff_code} · {row.login_id}
                   </p>
-                  <p className="mt-1 break-words text-xs text-slate-500">
+                  <p className="mt-1 break-words text-xs text-[#857074]">
                     <span className="tabular-nums">{row.contact_number}</span> · {row.email}
                   </p>
                 </div>
                 <StatusBadge active={row.is_active} />
               </div>
-              <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5">
+              <div className="flex flex-wrap items-center gap-2 border-t border-[#E5DDD8]/80 pt-2.5">
                 <Link
                   to={`/admin/staff/${row.id}`}
                   aria-label={`View ${row.full_name}`}
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 px-2.5 text-slate-600 hover:bg-slate-50"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[#E5DDD8] px-2.5 text-[#5C464A] hover:bg-[#FFE7EA] hover:text-[#2B010B]"
                 >
                   <Eye className="h-4 w-4" />
                 </Link>
                 <Link
                   to={`/admin/staff/${row.id}/edit`}
                   aria-label={`Edit ${row.full_name}`}
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 px-2.5 text-slate-600 hover:bg-slate-50"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[#E5DDD8] px-2.5 text-[#5C464A] hover:bg-[#FFE7EA] hover:text-[#2B010B]"
                 >
                   <Pencil className="h-4 w-4" />
                 </Link>
@@ -459,7 +461,7 @@ export function StaffListPage() {
                   type="button"
                   onClick={() => openHistory(row)}
                   aria-label={`History for ${row.full_name}`}
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 px-2.5 text-slate-600 hover:bg-slate-50"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[#E5DDD8] px-2.5 text-[#5C464A] hover:bg-[#FFE7EA] hover:text-[#2B010B]"
                 >
                   <History className="h-4 w-4" />
                 </button>
@@ -467,7 +469,7 @@ export function StaffListPage() {
                   type="button"
                   onClick={() => setUndoTarget(row)}
                   aria-label={`Undo last edit for ${row.full_name}`}
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-amber-200 px-2.5 text-amber-700 hover:bg-amber-50"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[#FF6B7A]/60 px-2.5 text-[#8F001A] hover:bg-[#FFE7EA]"
                 >
                   <RotateCcw className="h-4 w-4" />
                 </button>
@@ -475,18 +477,22 @@ export function StaffListPage() {
                   type="button"
                   onClick={() => setResetTarget(row)}
                   aria-label={`Reset password for ${row.full_name}`}
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-glacier-200 px-2.5 text-glacier-600 hover:bg-glacier-50"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[#E5DDD8] px-2.5 text-[#540012] hover:bg-[#FFE7EA]"
                 >
                   <KeyRound className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmTarget(row)}
-                  aria-label={row.is_active ? `Deactivate ${row.full_name}` : `Activate ${row.full_name}`}
+                  aria-label={
+                    row.is_active
+                      ? `Deactivate ${row.full_name}`
+                      : `Activate ${row.full_name}`
+                  }
                   className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border px-2.5 ${
                     row.is_active
-                      ? "border-rose-200 text-rose-600 hover:bg-rose-50"
-                      : "border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+                      ? "border-[#FF6B7A]/70 text-[#D4193C] hover:bg-[#FFE7EA]"
+                      : "border-[#2B010B]/30 text-[#2B010B] hover:bg-[#2B010B] hover:text-white"
                   }`}
                 >
                   <Power className="h-4 w-4" />

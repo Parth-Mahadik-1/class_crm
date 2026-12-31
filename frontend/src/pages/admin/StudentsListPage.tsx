@@ -407,7 +407,7 @@ export function StudentsListPage() {
         key: "student_code",
         header: "Student ID",
         render: (row) => (
-          <span className="font-mono text-xs font-semibold text-slate-900">
+          <span className="font-mono text-xs font-semibold text-[#2B010B]">
             {row.student_code}
           </span>
         ),
@@ -418,7 +418,7 @@ export function StudentsListPage() {
         render: (row) => (
           <Link
             to={`/admin/students/${row.id}`}
-            className="font-medium text-glacier-600 hover:text-glacier-800 hover:underline"
+            className="font-semibold text-[#540012] hover:text-[#8F001A] hover:underline"
           >
             {row.full_name}
           </Link>
@@ -428,7 +428,7 @@ export function StudentsListPage() {
         key: "login_id",
         header: "Login ID",
         render: (row) => (
-          <span className="font-mono text-xs text-slate-700">
+          <span className="font-mono text-xs text-[#5C464A]">
             {row.login_id}
           </span>
         ),
@@ -446,7 +446,9 @@ export function StudentsListPage() {
       {
         key: "contact",
         header: "Contact Number",
-        render: (row) => row.contact_number,
+        render: (row) => (
+          <span className="tabular-nums">{row.contact_number}</span>
+        ),
       },
       {
         key: "status",
@@ -457,7 +459,7 @@ export function StudentsListPage() {
         key: "created_at",
         header: "Created Date",
         render: (row) => (
-          <span className="whitespace-nowrap text-xs text-slate-500">
+          <span className="whitespace-nowrap text-xs text-[#857074]">
             {formatDate(row.created_at)}
           </span>
         ),
@@ -471,7 +473,7 @@ export function StudentsListPage() {
               to={`/admin/students/${row.id}`}
               title="View student"
               aria-label={`View ${row.full_name}`}
-              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              className="rounded-lg border border-[#E5DDD8] p-1.5 text-[#5C464A] hover:border-[#FF6B7A] hover:bg-[#FFE7EA] hover:text-[#2B010B]"
             >
               <Eye className="h-3.5 w-3.5" />
             </Link>
@@ -479,7 +481,7 @@ export function StudentsListPage() {
               to={`/admin/students/${row.id}/edit`}
               title="Edit student"
               aria-label={`Edit ${row.full_name}`}
-              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              className="rounded-lg border border-[#E5DDD8] p-1.5 text-[#5C464A] hover:border-[#FF6B7A] hover:bg-[#FFE7EA] hover:text-[#2B010B]"
             >
               <Pencil className="h-3.5 w-3.5" />
             </Link>
@@ -488,7 +490,7 @@ export function StudentsListPage() {
               onClick={() => openHistory(row)}
               title="History"
               aria-label={`History for ${row.full_name}`}
-              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              className="rounded-lg border border-[#E5DDD8] p-1.5 text-[#5C464A] hover:border-[#FF6B7A] hover:bg-[#FFE7EA] hover:text-[#2B010B]"
             >
               <History className="h-3.5 w-3.5" />
             </button>
@@ -497,7 +499,7 @@ export function StudentsListPage() {
               onClick={() => setUndoTarget(row)}
               title="Undo last edit"
               aria-label={`Undo last edit for ${row.full_name}`}
-              className="rounded-lg border border-amber-200 p-1.5 text-amber-700 hover:bg-amber-50"
+              className="rounded-lg border border-[#FF6B7A]/60 p-1.5 text-[#8F001A] hover:bg-[#FFE7EA]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
@@ -506,7 +508,7 @@ export function StudentsListPage() {
               onClick={() => setResetTarget(row)}
               title="Reset password"
               aria-label={`Reset password for ${row.full_name}`}
-              className="rounded-lg border border-glacier-200 p-1.5 text-glacier-600 hover:bg-glacier-50"
+              className="rounded-lg border border-[#E5DDD8] p-1.5 text-[#540012] hover:border-[#FF6B7A] hover:bg-[#FFE7EA]"
             >
               <KeyRound className="h-3.5 w-3.5" />
             </button>
@@ -521,8 +523,8 @@ export function StudentsListPage() {
               }
               className={`rounded-lg border p-1.5 ${
                 row.is_active
-                  ? "border-rose-200 text-rose-600 hover:bg-rose-50"
-                  : "border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+                  ? "border-[#FF6B7A]/70 text-[#D4193C] hover:bg-[#FFE7EA]"
+                  : "border-[#2B010B]/30 text-[#2B010B] hover:bg-[#2B010B] hover:text-white"
               }`}
             >
               <Power className="h-3.5 w-3.5" />
@@ -549,369 +551,373 @@ export function StudentsListPage() {
           backLabel="Back to Students"
         />
       ) : (
-      <div className="space-y-4">
-        <div className="crm-surface rounded-2xl border p-4">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              updateFilters({
-                level: "students",
-                search: searchInput.trim(),
-                page: 1,
-              });
-            }}
-            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6"
-          >
-            <div className="lg:col-span-2">
-              <label
-                htmlFor="student-search"
-                className="block text-sm font-medium text-slate-700"
-              >
-                Search
-              </label>
-              <div className="mt-1.5 flex gap-2">
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
-                  <input
-                    id="student-search"
-                    type="text"
-                    value={searchInput}
-                    onChange={(e) => setSearchInput(e.target.value)}
-                    placeholder="Name or Student ID..."
-                    className="block min-h-[44px] w-full rounded-xl border border-glacier-200 bg-white py-2 pl-9 pr-3 text-sm text-glacier-950 placeholder-slate-400 focus:border-glacier-600 focus:outline-none focus:ring-2 focus:ring-glacier-400/30"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="min-h-[44px] rounded-xl border border-glacier-200 bg-glacier-50/70 px-3.5 py-2 text-sm font-medium text-glacier-950 hover:bg-glacier-100/70"
-                >
-                  Search
-                </button>
-              </div>
-            </div>
-
-            <FormSelect
-              id="filter-student-standard"
-              label="Standard"
-              placeholder="All standards"
-              value={standardId}
-              options={standards.map((s) => ({
-                value: s.id,
-                label: s.is_active ? s.name : `${s.name} (Inactive)`,
-              }))}
-              onChange={(e) => {
-                const nextStd = e.target.value;
-                if (!nextStd && !appliedSearch && status === "all") {
-                  clearToStandards();
-                } else {
-                  updateFilters({
-                    level: "students",
-                    standard_id: nextStd,
-                    batch_id: "",
-                    page: 1,
-                  });
-                }
-              }}
-            />
-
-            <FormSelect
-              id="filter-student-batch"
-              label="Batch"
-              placeholder="All batches"
-              value={batchId}
-              options={filterBatches.map((b) => ({
-                value: b.id,
-                label: standardId
-                  ? b.is_active
-                    ? b.name
-                    : `${b.name} (Inactive)`
-                  : `${b.standard_name ?? ""} · ${b.name}`,
-              }))}
-              onChange={(e) =>
+        <div className="space-y-4">
+          <div className="crm-surface rounded-2xl border border-[#E5DDD8] p-4">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
                 updateFilters({
                   level: "students",
-                  batch_id: e.target.value,
+                  search: searchInput.trim(),
                   page: 1,
-                })
-              }
-            />
-
-            <FormSelect
-              id="filter-student-status"
-              label="Status"
-              value={status}
-              options={[
-                { value: "all", label: "All statuses" },
-                { value: "active", label: "Active" },
-                { value: "inactive", label: "Inactive" },
-              ]}
-              onChange={(e) => {
-                const nextStatus = e.target.value;
-                if (
-                  nextStatus === "all" &&
-                  !appliedSearch &&
-                  !standardId &&
-                  !batchId
-                ) {
-                  clearToStandards();
-                } else {
-                  updateFilters({
-                    level: "students",
-                    status: nextStatus,
-                    page: 1,
-                  });
-                }
+                });
               }}
-            />
-
-            <div className="flex flex-col justify-end gap-1.5">
-              <Link
-                to={addStudentHref}
-                className="glacier-btn-primary inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold"
-              >
-                <Plus className="h-4 w-4" />
-                Add Student
-              </Link>
-              {viewMode !== "standards" && (
-                <button
-                  type="button"
-                  onClick={clearToStandards}
-                  className="text-center text-xs font-medium text-glacier-600 hover:underline"
+              className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6"
+            >
+              <div className="lg:col-span-2">
+                <label
+                  htmlFor="student-search"
+                  className="block text-sm font-medium text-[#2B010B]"
                 >
-                  All Standards
-                </button>
-              )}
-            </div>
-          </form>
-        </div>
-
-        {error && (
-          <div
-            role="alert"
-            className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
-          >
-            {error}
-          </div>
-        )}
-
-        {loading ? (
-          viewMode === "students" ? (
-            <TableSkeleton rows={6} cols={6} />
-          ) : (
-            <CardGridSkeleton count={6} />
-          )
-        ) : viewMode === "standards" ? (
-          standards.length === 0 ? (
-            <EmptyState
-              icon={<BookOpen className="h-5 w-5" />}
-              title="No standards created yet"
-              description="Create a standard and batch first so you can browse and add students."
-              action={
-                <Link
-                  to="/admin/standards"
-                  className="glacier-btn-primary inline-flex min-h-[44px] items-center rounded-xl px-4 py-2 text-sm font-semibold"
-                >
-                  Go to Standards
-                </Link>
-              }
-            />
-          ) : (
-            <div className="crm-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {standards.map((std) => {
-                const target = `/admin/students/standards/${std.id}`;
-                return (
-                <Link
-                  key={std.id}
-                  to={target}
-                  onKeyDown={(e) => {
-                    if (e.key === " ") {
-                      e.preventDefault();
-                      navigate(target);
-                    }
-                  }}
-                  className="crm-card-lift crm-surface group block rounded-2xl border p-5 text-left"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-glacier-50 text-glacier-600 ring-1 ring-glacier-200 transition-colors group-hover:bg-glacier-600 group-hover:text-white">
-                      <BookOpen className="h-5 w-5" />
-                    </div>
-                    <StatusBadge active={std.is_active} />
+                  Search
+                </label>
+                <div className="mt-1.5 flex gap-2">
+                  <div className="relative flex-1">
+                    <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-[#857074]" />
+                    <input
+                      id="student-search"
+                      type="text"
+                      value={searchInput}
+                      onChange={(e) => setSearchInput(e.target.value)}
+                      placeholder="Name or Student ID..."
+                      className="block min-h-[44px] w-full rounded-xl border border-[#E5DDD8] bg-white py-2 pl-9 pr-3 text-sm text-[#2B010B] placeholder-[#857074] focus:border-[#8F001A] focus:outline-none focus:ring-2 focus:ring-[#FF6B7A]/25"
+                    />
                   </div>
-                  <h2 className="mt-4 flex items-center justify-between text-base font-bold text-glacier-950">
-                    <span>{std.name}</span>
-                    <ChevronRight className="h-4 w-4 text-glacier-400 transition-transform group-hover:translate-x-0.5 group-hover:text-glacier-600" />
-                  </h2>
-                  <div className="mt-3 flex items-center gap-4 text-xs font-medium text-slate-600">
-                    <span>
-                      {std.batches_count}{" "}
-                      {std.batches_count === 1 ? "batch" : "batches"}
-                    </span>
-                    <span>·</span>
-                    <span>
-                      {std.students_count}{" "}
-                      {std.students_count === 1 ? "student" : "students"}
-                    </span>
-                  </div>
-                </Link>
-                );
-              })}
-            </div>
-          )
-        ) : viewMode === "batches" ? (
-          filterBatches.length === 0 ? (
-            <EmptyState
-              icon={<Layers className="h-5 w-5" />}
-              title={`No batches under ${activeStandard?.name ?? "this standard"}`}
-              description="Create a batch under this standard before adding students."
-              action={
-                <Link
-                  to={`/admin/batches?standard_id=${standardId}`}
-                  className="glacier-btn-primary inline-flex min-h-[44px] items-center rounded-xl px-4 py-2 text-sm font-semibold"
-                >
-                  Manage Batches
-                </Link>
-              }
-            />
-          ) : (
-            <div className="crm-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filterBatches.map((batch) => {
-                const target = `/admin/students/standards/${batch.standard_id}/${batch.id}`;
-                return (
-                <Link
-                  key={batch.id}
-                  to={target}
-                  onKeyDown={(e) => {
-                    if (e.key === " ") {
-                      e.preventDefault();
-                      navigate(target);
-                    }
-                  }}
-                  className="crm-card-lift crm-surface group block rounded-2xl border p-5 text-left"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-glacier-50 text-glacier-600 ring-1 ring-glacier-200 transition-colors group-hover:bg-glacier-600 group-hover:text-white">
-                      <Layers className="h-5 w-5" />
-                    </div>
-                    <StatusBadge active={batch.is_active} />
-                  </div>
-                  <h2 className="mt-4 flex items-center justify-between text-base font-bold text-glacier-950">
-                    <span>{batch.name}</span>
-                    <ChevronRight className="h-4 w-4 text-glacier-400 transition-transform group-hover:translate-x-0.5 group-hover:text-glacier-600" />
-                  </h2>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {batch.standard_name}
-                  </p>
-                  <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                    <GraduationCap className="h-3.5 w-3.5" />
-                    {batch.students_count}{" "}
-                    {batch.students_count === 1 ? "student" : "students"}
-                  </p>
-                </Link>
-                );
-              })}
-            </div>
-          )
-        ) : (
-          <DataTable
-            columns={columns}
-            data={students}
-            keyExtractor={(row) => row.id}
-            loading={false}
-            emptyTitle="No student accounts found"
-            emptyDescription="Add a student to this batch or adjust your filters."
-            emptyAction={
-              <Link
-                to={addStudentHref}
-                className="glacier-btn-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold"
-              >
-                <Plus className="h-4 w-4" />
-                Add Student
-              </Link>
-            }
-            renderMobileCard={(row) => (
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <Link
-                      to={`/admin/students/${row.id}`}
-                      className="block truncate text-base font-semibold text-glacier-600 hover:text-glacier-800 hover:underline"
-                    >
-                      {row.full_name}
-                    </Link>
-                    <p className="mt-0.5 font-mono text-xs text-slate-600">
-                      {row.student_code} · {row.login_id}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-500">
-                      {row.standard_name ?? "—"} · {row.batch_name ?? "—"} ·{" "}
-                      <span className="tabular-nums">{row.contact_number}</span>
-                    </p>
-                  </div>
-                  <StatusBadge active={row.is_active} />
-                </div>
-                <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5">
-                  <Link
-                    to={`/admin/students/${row.id}`}
-                    aria-label={`View ${row.full_name}`}
-                    className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 px-2.5 text-slate-600 hover:bg-slate-50"
-                  >
-                    <Eye className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    to={`/admin/students/${row.id}/edit`}
-                    aria-label={`Edit ${row.full_name}`}
-                    className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 px-2.5 text-slate-600 hover:bg-slate-50"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </Link>
                   <button
-                    type="button"
-                    onClick={() => openHistory(row)}
-                    aria-label={`History for ${row.full_name}`}
-                    className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 px-2.5 text-slate-600 hover:bg-slate-50"
+                    type="submit"
+                    className="min-h-[44px] rounded-xl border border-[#E5DDD8] bg-[#FAF8F5] px-3.5 py-2 text-sm font-semibold text-[#2B010B] hover:border-[#FF6B7A] hover:bg-[#FFE7EA] hover:text-[#540012]"
                   >
-                    <History className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setUndoTarget(row)}
-                    aria-label={`Undo last edit for ${row.full_name}`}
-                    className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-amber-200 px-2.5 text-amber-700 hover:bg-amber-50"
-                  >
-                    <RotateCcw className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setResetTarget(row)}
-                    aria-label={`Reset password for ${row.full_name}`}
-                    className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-glacier-200 px-2.5 text-glacier-600 hover:bg-glacier-50"
-                  >
-                    <KeyRound className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmTarget(row)}
-                    aria-label={row.is_active ? `Deactivate ${row.full_name}` : `Activate ${row.full_name}`}
-                    className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border px-2.5 ${
-                      row.is_active
-                        ? "border-rose-200 text-rose-600 hover:bg-rose-50"
-                        : "border-emerald-200 text-emerald-600 hover:bg-emerald-50"
-                    }`}
-                  >
-                    <Power className="h-4 w-4" />
+                    Search
                   </button>
                 </div>
               </div>
-            )}
-            pagination={{
-              page: pagination.page,
-              totalPages: pagination.pages,
-              totalItems: pagination.total,
-              onPageChange: (nextPage) =>
-                updateFilters({ level: "students", page: nextPage }),
-            }}
-          />
-        )}
-      </div>
+
+              <FormSelect
+                id="filter-student-standard"
+                label="Standard"
+                placeholder="All standards"
+                value={standardId}
+                options={standards.map((s) => ({
+                  value: s.id,
+                  label: s.is_active ? s.name : `${s.name} (Inactive)`,
+                }))}
+                onChange={(e) => {
+                  const nextStd = e.target.value;
+                  if (!nextStd && !appliedSearch && status === "all") {
+                    clearToStandards();
+                  } else {
+                    updateFilters({
+                      level: "students",
+                      standard_id: nextStd,
+                      batch_id: "",
+                      page: 1,
+                    });
+                  }
+                }}
+              />
+
+              <FormSelect
+                id="filter-student-batch"
+                label="Batch"
+                placeholder="All batches"
+                value={batchId}
+                options={filterBatches.map((b) => ({
+                  value: b.id,
+                  label: standardId
+                    ? b.is_active
+                      ? b.name
+                      : `${b.name} (Inactive)`
+                    : `${b.standard_name ?? ""} · ${b.name}`,
+                }))}
+                onChange={(e) =>
+                  updateFilters({
+                    level: "students",
+                    batch_id: e.target.value,
+                    page: 1,
+                  })
+                }
+              />
+
+              <FormSelect
+                id="filter-student-status"
+                label="Status"
+                value={status}
+                options={[
+                  { value: "all", label: "All statuses" },
+                  { value: "active", label: "Active" },
+                  { value: "inactive", label: "Inactive" },
+                ]}
+                onChange={(e) => {
+                  const nextStatus = e.target.value;
+                  if (
+                    nextStatus === "all" &&
+                    !appliedSearch &&
+                    !standardId &&
+                    !batchId
+                  ) {
+                    clearToStandards();
+                  } else {
+                    updateFilters({
+                      level: "students",
+                      status: nextStatus,
+                      page: 1,
+                    });
+                  }
+                }}
+              />
+
+              <div className="flex flex-col justify-end gap-1.5">
+                <Link
+                  to={addStudentHref}
+                  className="glacier-btn-primary inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add Student
+                </Link>
+                {viewMode !== "standards" && (
+                  <button
+                    type="button"
+                    onClick={clearToStandards}
+                    className="text-center text-xs font-semibold text-[#8F001A] hover:underline"
+                  >
+                    All Standards
+                  </button>
+                )}
+              </div>
+            </form>
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="rounded-xl border border-[#FF6B7A] bg-[#FFE7EA] px-4 py-3 text-sm font-medium text-[#540012]"
+            >
+              {error}
+            </div>
+          )}
+
+          {loading ? (
+            viewMode === "students" ? (
+              <TableSkeleton rows={6} cols={6} />
+            ) : (
+              <CardGridSkeleton count={6} />
+            )
+          ) : viewMode === "standards" ? (
+            standards.length === 0 ? (
+              <EmptyState
+                icon={<BookOpen className="h-5 w-5" />}
+                title="No standards created yet"
+                description="Create a standard and batch first so you can browse and add students."
+                action={
+                  <Link
+                    to="/admin/standards"
+                    className="glacier-btn-primary inline-flex min-h-[44px] items-center rounded-xl px-4 py-2 text-sm font-semibold"
+                  >
+                    Go to Standards
+                  </Link>
+                }
+              />
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {standards.map((std) => {
+                  const target = `/admin/students/standards/${std.id}`;
+                  return (
+                    <Link
+                      key={std.id}
+                      to={target}
+                      onKeyDown={(e) => {
+                        if (e.key === " ") {
+                          e.preventDefault();
+                          navigate(target);
+                        }
+                      }}
+                      className="crm-card-lift crm-surface group block rounded-2xl border border-[#E5DDD8] p-5 text-left"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFE7EA] text-[#8F001A] transition-colors group-hover:bg-[#540012] group-hover:text-white">
+                          <BookOpen className="h-5 w-5" />
+                        </div>
+                        <StatusBadge active={std.is_active} />
+                      </div>
+                      <h2 className="mt-4 flex items-center justify-between text-base font-bold text-[#2B010B]">
+                        <span>{std.name}</span>
+                        <ChevronRight className="h-4 w-4 text-[#857074] transition-transform group-hover:translate-x-0.5 group-hover:text-[#8F001A]" />
+                      </h2>
+                      <div className="mt-3 flex items-center gap-4 text-xs font-medium text-[#5C464A]">
+                        <span>
+                          {std.batches_count}{" "}
+                          {std.batches_count === 1 ? "batch" : "batches"}
+                        </span>
+                        <span>·</span>
+                        <span>
+                          {std.students_count}{" "}
+                          {std.students_count === 1 ? "student" : "students"}
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )
+          ) : viewMode === "batches" ? (
+            filterBatches.length === 0 ? (
+              <EmptyState
+                icon={<Layers className="h-5 w-5" />}
+                title={`No batches under ${activeStandard?.name ?? "this standard"}`}
+                description="Create a batch under this standard before adding students."
+                action={
+                  <Link
+                    to={`/admin/batches?standard_id=${standardId}`}
+                    className="glacier-btn-primary inline-flex min-h-[44px] items-center rounded-xl px-4 py-2 text-sm font-semibold"
+                  >
+                    Manage Batches
+                  </Link>
+                }
+              />
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {filterBatches.map((batch) => {
+                  const target = `/admin/students/standards/${batch.standard_id}/${batch.id}`;
+                  return (
+                    <Link
+                      key={batch.id}
+                      to={target}
+                      onKeyDown={(e) => {
+                        if (e.key === " ") {
+                          e.preventDefault();
+                          navigate(target);
+                        }
+                      }}
+                      className="crm-card-lift crm-surface group block rounded-2xl border border-[#E5DDD8] p-5 text-left"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFE7EA] text-[#8F001A] transition-colors group-hover:bg-[#540012] group-hover:text-white">
+                          <Layers className="h-5 w-5" />
+                        </div>
+                        <StatusBadge active={batch.is_active} />
+                      </div>
+                      <h2 className="mt-4 flex items-center justify-between text-base font-bold text-[#2B010B]">
+                        <span>{batch.name}</span>
+                        <ChevronRight className="h-4 w-4 text-[#857074] transition-transform group-hover:translate-x-0.5 group-hover:text-[#8F001A]" />
+                      </h2>
+                      <p className="mt-1 text-xs text-[#857074]">
+                        {batch.standard_name}
+                      </p>
+                      <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-[#5C464A]">
+                        <GraduationCap className="h-3.5 w-3.5 text-[#8F001A]" />
+                        {batch.students_count}{" "}
+                        {batch.students_count === 1 ? "student" : "students"}
+                      </p>
+                    </Link>
+                  );
+                })}
+              </div>
+            )
+          ) : (
+            <DataTable
+              columns={columns}
+              data={students}
+              keyExtractor={(row) => row.id}
+              loading={false}
+              emptyTitle="No student accounts found"
+              emptyDescription="Add a student to this batch or adjust your filters."
+              emptyAction={
+                <Link
+                  to={addStudentHref}
+                  className="glacier-btn-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add Student
+                </Link>
+              }
+              renderMobileCard={(row) => (
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <Link
+                        to={`/admin/students/${row.id}`}
+                        className="block truncate text-base font-semibold text-[#540012] hover:text-[#8F001A] hover:underline"
+                      >
+                        {row.full_name}
+                      </Link>
+                      <p className="mt-0.5 font-mono text-xs text-[#5C464A]">
+                        {row.student_code} · {row.login_id}
+                      </p>
+                      <p className="mt-1 text-xs text-[#857074]">
+                        {row.standard_name ?? "—"} · {row.batch_name ?? "—"} ·{" "}
+                        <span className="tabular-nums">{row.contact_number}</span>
+                      </p>
+                    </div>
+                    <StatusBadge active={row.is_active} />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 border-t border-[#E5DDD8]/80 pt-2.5">
+                    <Link
+                      to={`/admin/students/${row.id}`}
+                      aria-label={`View ${row.full_name}`}
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[#E5DDD8] px-2.5 text-[#5C464A] hover:bg-[#FFE7EA] hover:text-[#2B010B]"
+                    >
+                      <Eye className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      to={`/admin/students/${row.id}/edit`}
+                      aria-label={`Edit ${row.full_name}`}
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[#E5DDD8] px-2.5 text-[#5C464A] hover:bg-[#FFE7EA] hover:text-[#2B010B]"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => openHistory(row)}
+                      aria-label={`History for ${row.full_name}`}
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[#E5DDD8] px-2.5 text-[#5C464A] hover:bg-[#FFE7EA] hover:text-[#2B010B]"
+                    >
+                      <History className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setUndoTarget(row)}
+                      aria-label={`Undo last edit for ${row.full_name}`}
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[#FF6B7A]/60 px-2.5 text-[#8F001A] hover:bg-[#FFE7EA]"
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setResetTarget(row)}
+                      aria-label={`Reset password for ${row.full_name}`}
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[#E5DDD8] px-2.5 text-[#540012] hover:bg-[#FFE7EA]"
+                    >
+                      <KeyRound className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmTarget(row)}
+                      aria-label={
+                        row.is_active
+                          ? `Deactivate ${row.full_name}`
+                          : `Activate ${row.full_name}`
+                      }
+                      className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border px-2.5 ${
+                        row.is_active
+                          ? "border-[#FF6B7A]/70 text-[#D4193C] hover:bg-[#FFE7EA]"
+                          : "border-[#2B010B]/30 text-[#2B010B] hover:bg-[#2B010B] hover:text-white"
+                      }`}
+                    >
+                      <Power className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
+              pagination={{
+                page: pagination.page,
+                totalPages: pagination.pages,
+                totalItems: pagination.total,
+                onPageChange: (nextPage) =>
+                  updateFilters({ level: "students", page: nextPage }),
+              }}
+            />
+          )}
+        </div>
       )}
 
       <HistoryModal

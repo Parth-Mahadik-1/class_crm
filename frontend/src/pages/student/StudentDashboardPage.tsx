@@ -19,6 +19,7 @@ import {
   type StudentAttendanceResponse,
 } from "../../services/attendanceService";
 import { isRequestCanceled } from "../../utils/academicCache";
+import { APP_BRAND } from "../../utils/brand";
 import { getApiErrorMessage } from "../../utils/errors";
 
 function formatLocalIso(date: Date): string {
@@ -31,6 +32,13 @@ function formatLocalIso(date: Date): string {
 function parseLocalIso(iso: string): Date {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, m - 1, d);
+}
+
+function getLiveSessionSlot(now: Date = new Date()): "Morning" | "Afternoon" | "Evening" {
+  const hour = now.getHours();
+  if (hour < 12) return "Morning";
+  if (hour < 17) return "Afternoon";
+  return "Evening";
 }
 
 const STATUS_META: Record<
@@ -78,33 +86,28 @@ export function StudentDashboardPage({
   const [searchParams, setSearchParams] = useSearchParams();
   const todayIso = useMemo(() => formatLocalIso(new Date()), []);
   const [now, setNow] = useState(() => new Date());
+  const liveSession = useMemo(() => getLiveSessionSlot(now), [now]);
 
   useEffect(() => {
     const interval = window.setInterval(() => setNow(new Date()), 30_000);
     return () => window.clearInterval(interval);
   }, []);
 
-  const timeFormatted = useMemo(
-    () =>
-      now
-        .toLocaleTimeString(undefined, {
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: true,
-        })
-        .toLowerCase(),
-    [now]
-  );
-
-  const dateFormatted = useMemo(
-    () =>
-      now.toLocaleDateString("en-GB", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-      }),
-    [now]
-  );
+  const compactDateTime = useMemo(() => {
+    const datePart = now.toLocaleDateString("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    });
+    const timePart = now
+      .toLocaleTimeString(undefined, {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      })
+      .toLowerCase();
+    return `${datePart} · ${timePart}`;
+  }, [now]);
 
   const displayName = user?.full_name || user?.login_id || "Student";
 
@@ -217,7 +220,7 @@ export function StudentDashboardPage({
     if (period !== "month" || !data) return [];
     const start = parseLocalIso(data.start_date);
     const end = parseLocalIso(data.end_date);
-    const leadingBlanks = (start.getDay() + 6) % 7; // Monday = 0
+    const leadingBlanks = (start.getDay() + 6) % 7;
     const cells: ({ iso: string; dayNum: number } | null)[] = [];
     for (let i = 0; i < leadingBlanks; i++) cells.push(null);
     for (let day = 1; day <= end.getDate(); day++) {
@@ -244,6 +247,8 @@ export function StudentDashboardPage({
     });
   }, [period, data]);
 
+  const pct = data?.summary.attendance_percentage ?? 0;
+
   return (
     <PortalLayout
       title={mode === "dashboard" ? "Dashboard" : "My Attendance"}
@@ -257,40 +262,79 @@ export function StudentDashboardPage({
           : []
       }
     >
-      <div className="space-y-8">
+      <div className="space-y-7">
         {mode === "dashboard" && (
-          <section className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-            <div className="min-w-0">
-              <h1 className="text-[36px] font-semibold leading-[1.04] tracking-[-0.04em] text-[#2B010B] sm:text-[48px] lg:text-[52px]">
-                <span className="block text-[#857074]">Hi {displayName},</span>
-                <span>
-                  {data ? `${data.summary.attendance_percentage}% attendance.` : "your attendance."}
-                </span>
-              </h1>
-              <div className="mt-3.5 flex flex-wrap items-center gap-2 text-sm text-[#5C464A]">
-                <span className="h-2 w-2 rounded-full bg-[#D4193C]" aria-hidden="true" />
-                <span className="tabular-nums">
-                  {data
-                    ? `${data.summary.present} present · ${data.summary.absent} absent · ${data.summary.late} late`
-                    : "Loading attendance summary"}
+          <section className="relative overflow-hidden rounded-3xl border border-[#540012] bg-gradient-to-br from-[#2B010B] via-[#540012] to-[#8F001A] p-5 text-white shadow-[var(--shadow-glacier-lg)] sm:p-7">
+            <div
+              className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#D4193C]/25 blur-3xl"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-[#FF6B7A]/15 blur-3xl"
+              aria-hidden="true"
+            />
+
+            <div className="relative space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FFE7EA]/15 pb-3.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[#FFE7EA]/25 bg-[#2B010B]/60 px-3 py-1 text-xs font-semibold text-[#FFE7EA]">
+                    <span
+                      className="h-2 w-2 rounded-full bg-[#D4193C] ring-2 ring-[#FF6B7A]/40"
+                      aria-hidden="true"
+                    />
+                    {liveSession} Session
+                  </span>
+                  <span className="text-xs font-medium tabular-nums text-[#FFE7EA]/80">
+                    {compactDateTime}
+                  </span>
+                </div>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FFE7EA]/75">
+                  {APP_BRAND.name} · Student Portal
                 </span>
               </div>
-            </div>
 
-            <div className="shrink-0 lg:text-right">
-              <p className="text-[44px] font-semibold leading-none tracking-[-0.045em] tabular-nums text-[#2B010B] sm:text-[56px] lg:text-[64px]">
-                {timeFormatted}
-              </p>
-              <p className="mt-2 text-sm font-medium text-[#5C464A]">
-                {dateFormatted}
-              </p>
+              <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-end">
+                <div className="min-w-0">
+                  <h1 className="font-display text-[30px] font-semibold leading-[1.1] tracking-[-0.02em] text-white sm:text-[38px] lg:text-[42px]">
+                    <span className="block font-sans text-lg font-medium tracking-normal text-[#FFE7EA]/85 sm:text-xl">
+                      Hi {displayName},
+                    </span>
+                    <span>
+                      {data
+                        ? `${data.summary.attendance_percentage}% attendance.`
+                        : "your attendance."}
+                    </span>
+                  </h1>
+                  <p className="mt-2.5 text-sm tabular-nums text-[#FFE7EA]/85">
+                    {data
+                      ? `${data.summary.present} present · ${data.summary.absent} absent · ${data.summary.late} late`
+                      : "Loading attendance summary"}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-[#FFE7EA]/20 bg-[#2B010B]/45 p-4 backdrop-blur-sm">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#FFE7EA]">
+                    <span>Attendance Standing</span>
+                    <span className="tabular-nums">{data ? `${pct}%` : "—"}</span>
+                  </div>
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#2B010B]">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#FF6B7A] to-white transition-all duration-300"
+                      style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
+                    />
+                  </div>
+                  <p className="mt-3 text-[11px] text-[#FFE7EA]/80">
+                    Tap any date below to inspect session-wise marks.
+                  </p>
+                </div>
+              </div>
             </div>
           </section>
         )}
 
-        {/* Summary Strip */}
-        <section className="crm-stagger grid grid-cols-2 border-y border-[#E5DDD8] sm:grid-cols-4 sm:divide-x sm:divide-[#E5DDD8]">
-          <div className="border-b border-r border-[#E5DDD8] p-4 sm:border-b-0 sm:border-r-0 sm:px-6 sm:py-5">
+        {/* Elevated 4-Card Summary Strip */}
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          <div className="rounded-2xl border border-[#E5DDD8] bg-white p-4 shadow-[var(--shadow-glacier-sm)] sm:p-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#857074]">
               Attendance %
             </p>
@@ -302,7 +346,7 @@ export function StudentDashboardPage({
             </p>
           </div>
 
-          <div className="border-b border-[#E5DDD8] p-4 sm:border-b-0 sm:px-6 sm:py-5">
+          <div className="rounded-2xl border border-[#E5DDD8] bg-white p-4 shadow-[var(--shadow-glacier-sm)] sm:p-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#2B010B]">
               Present
             </p>
@@ -312,21 +356,21 @@ export function StudentDashboardPage({
             <p className="mt-1 text-[11px] text-[#5C464A]">Code: P</p>
           </div>
 
-          <div className="border-r border-[#E5DDD8] p-4 sm:border-r-0 sm:px-6 sm:py-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#8F001A]">
+          <div className="rounded-2xl border border-[#E5DDD8] bg-white p-4 shadow-[var(--shadow-glacier-sm)] sm:p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#D4193C]">
               Absent
             </p>
-            <p className="crm-kpi-value mt-2 text-[#8F001A]">
+            <p className="crm-kpi-value mt-2 text-[#D4193C]">
               {data ? data.summary.absent : "—"}
             </p>
             <p className="mt-1 text-[11px] text-[#5C464A]">Code: A</p>
           </div>
 
-          <div className="p-4 sm:px-6 sm:py-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-amber-800">
+          <div className="rounded-2xl border border-[#E5DDD8] bg-white p-4 shadow-[var(--shadow-glacier-sm)] sm:p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#8F001A]">
               Late
             </p>
-            <p className="crm-kpi-value mt-2 text-amber-900">
+            <p className="crm-kpi-value mt-2 text-[#8F001A]">
               {data ? data.summary.late : "—"}
             </p>
             <p className="mt-1 text-[11px] text-[#5C464A]">Code: L</p>
@@ -334,7 +378,7 @@ export function StudentDashboardPage({
         </section>
 
         {/* Controls Bar */}
-        <section className="crm-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3 sm:p-4">
+        <section className="crm-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5DDD8] p-3 sm:p-4">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <button
               type="button"
@@ -409,7 +453,7 @@ export function StudentDashboardPage({
         {error && (
           <div
             role="alert"
-            className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+            className="rounded-xl border border-[#FF6B7A] bg-[#FFE7EA] px-4 py-3 text-sm font-medium text-[#540012]"
           >
             {error}
           </div>
@@ -419,8 +463,8 @@ export function StudentDashboardPage({
         {loading ? (
           <CardGridSkeleton count={6} />
         ) : period === "month" ? (
-          <section className="crm-surface rounded-2xl border p-3 sm:p-5">
-            <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-[var(--crm-text-muted)] sm:gap-2 sm:text-xs">
+          <section className="crm-surface rounded-2xl border border-[#E5DDD8] p-3 sm:p-5">
+            <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-[#857074] sm:gap-2 sm:text-xs">
               {WEEKDAYS.map((wd) => (
                 <div key={wd} className="py-1.5">
                   {wd}
@@ -431,7 +475,12 @@ export function StudentDashboardPage({
             <div className="mt-1 grid grid-cols-7 gap-1 sm:gap-2">
               {monthCells.map((cell, idx) => {
                 if (!cell) {
-                  return <div key={`blank-${idx}`} className="min-h-[54px] sm:min-h-[82px]" />;
+                  return (
+                    <div
+                      key={`blank-${idx}`}
+                      className="min-h-[54px] sm:min-h-[82px]"
+                    />
+                  );
                 }
                 const dayRecs = recordsByDay.get(cell.iso) ?? [];
                 const isToday = todayIso === cell.iso;
@@ -449,9 +498,7 @@ export function StudentDashboardPage({
                   >
                     <span
                       className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums sm:h-6 sm:w-6 sm:text-xs ${
-                        isToday
-                          ? "bg-[#540012] text-white"
-                          : "text-[#2B010B]"
+                        isToday ? "bg-[#540012] text-white" : "text-[#2B010B]"
                       }`}
                     >
                       {cell.dayNum}
@@ -479,7 +526,7 @@ export function StudentDashboardPage({
             </div>
           </section>
         ) : (
-          <section className="crm-stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
+          <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
             {weekDays.map((wd) => {
               const dayRecs = recordsByDay.get(wd.iso) ?? [];
               const isToday = todayIso === wd.iso;
@@ -488,10 +535,10 @@ export function StudentDashboardPage({
                   key={wd.iso}
                   type="button"
                   onClick={() => openDayScreen(wd.iso)}
-                  className="crm-card-lift crm-surface flex min-h-[120px] flex-col rounded-2xl border p-3.5 text-left"
+                  className="crm-card-lift crm-surface flex min-h-[120px] flex-col rounded-2xl border border-[#E5DDD8] p-3.5 text-left"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold uppercase text-[var(--crm-text-muted)]">
+                    <span className="text-xs font-bold uppercase text-[#857074]">
                       {wd.weekday}
                     </span>
                     <span
@@ -507,7 +554,7 @@ export function StudentDashboardPage({
 
                   <div className="mt-3 flex-1 space-y-1.5">
                     {dayRecs.length === 0 ? (
-                      <p className="text-xs text-slate-400">No sessions</p>
+                      <p className="text-xs text-[#857074]">No sessions</p>
                     ) : (
                       dayRecs.map((rec) => {
                         const meta = STATUS_META[rec.status];

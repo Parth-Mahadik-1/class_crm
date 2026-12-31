@@ -33,7 +33,7 @@ import {
   type StaffStandardItem,
 } from "../../services/attendanceService";
 import { isRequestCanceled } from "../../utils/academicCache";
-import { getDefaultSessionLabel, getLocalTodayIso } from "../../utils/attendanceDraft";
+import { getLocalTodayIso } from "../../utils/attendanceDraft";
 import { getApiErrorMessage } from "../../utils/errors";
 import { formatDate } from "../../utils/formatters";
 
@@ -49,6 +49,13 @@ function formatLocalIso(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
+function getLiveSessionSlot(now: Date = new Date()): "Morning" | "Afternoon" | "Evening" {
+  const hour = now.getHours();
+  if (hour < 12) return "Morning";
+  if (hour < 17) return "Afternoon";
+  return "Evening";
+}
+
 const CELL_BADGE: Record<
   AttendanceStatus,
   { letter: string; label: string; className: string; icon: typeof Check }
@@ -56,19 +63,19 @@ const CELL_BADGE: Record<
   present: {
     letter: "P",
     label: "Present",
-    className: "border-emerald-200 bg-emerald-50 text-emerald-800",
+    className: "border-[#2B010B] bg-[#2B010B] text-white",
     icon: Check,
   },
   absent: {
     letter: "A",
     label: "Absent",
-    className: "border-rose-200 bg-rose-50 text-rose-800",
+    className: "border-[#D4193C] bg-[#D4193C] text-white",
     icon: X,
   },
   late: {
     letter: "L",
     label: "Late",
-    className: "border-amber-200 bg-amber-50 text-amber-900",
+    className: "border-[#FF6B7A]/70 bg-[#FFE7EA] text-[#8F001A]",
     icon: Clock,
   },
 };
@@ -90,7 +97,7 @@ export function AttendanceRegisterPage() {
   const { showToast } = useToast();
 
   const todayIso = useMemo(() => getLocalTodayIso(), []);
-  const defaultLabel = useMemo(() => getDefaultSessionLabel(), []);
+  const defaultLabel = useMemo(() => getLiveSessionSlot(), []);
 
   const periodParam = searchParams.get("period") === "week" ? "week" : "month";
   const anchorDate = searchParams.get("date") ?? todayIso;
@@ -147,7 +154,6 @@ export function AttendanceRegisterPage() {
     };
   }, [pickerOpen]);
 
-  // Always start each drill-down screen at the top
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
   }, [routeStandardId, routeBatchId]);
@@ -182,7 +188,6 @@ export function AttendanceRegisterPage() {
     [searchParams, setSearchParams]
   );
 
-  // Load ONLY the data required for the active screen, cancelling outdated requests
   useEffect(() => {
     if (hasInvalidRouteId) {
       setNotFound(true);
@@ -391,7 +396,6 @@ export function AttendanceRegisterPage() {
     routeStandardId,
   ]);
 
-  // Show Mark Attendance CTA only where standard/batch context is known (Batches or Register screen)
   const markAction =
     !notFound && routeStandardId ? (
       <Link
@@ -422,7 +426,7 @@ export function AttendanceRegisterPage() {
       ) : screenError ? (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          className="rounded-xl border border-[#FF6B7A] bg-[#FFE7EA] px-4 py-3 text-sm font-medium text-[#540012]"
         >
           {screenError}
         </div>
@@ -437,7 +441,7 @@ export function AttendanceRegisterPage() {
             description="Create a standard and batch before recording attendance."
           />
         ) : (
-          <div className="crm-stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {standards.map((std) => {
               const target = `${attendanceRoot}/${std.id}`;
               return (
@@ -445,25 +449,27 @@ export function AttendanceRegisterPage() {
                   key={std.id}
                   to={target}
                   onKeyDown={(e) => handleCardKeyDown(target, e)}
-                  className="crm-card-lift crm-surface flex min-h-[104px] flex-col justify-between rounded-2xl border p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-glacier-600"
+                  className="crm-card-lift crm-surface group flex min-h-[108px] flex-col justify-between rounded-2xl border border-[#E5DDD8] p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8F001A]"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-base font-bold text-glacier-950">
+                    <span className="text-base font-bold text-[#2B010B] group-hover:text-[#8F001A]">
                       {std.name}
                     </span>
-                    <BookOpen
-                      className="h-4 w-4 shrink-0 text-glacier-600"
-                      aria-hidden="true"
-                    />
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FFE7EA] text-[#8F001A]">
+                      <BookOpen className="h-4 w-4" aria-hidden="true" />
+                    </div>
                   </div>
-                  <div className="mt-3 flex items-center justify-between text-xs text-[var(--crm-text-secondary)]">
-                    <span>
+                  <div className="mt-3 flex items-center justify-between text-xs text-[#5C464A]">
+                    <span className="tabular-nums">
                       {std.batches_count}{" "}
                       {std.batches_count === 1 ? "batch" : "batches"} ·{" "}
                       {std.students_count}{" "}
                       {std.students_count === 1 ? "student" : "students"}
                     </span>
-                    <ChevronRight className="h-4 w-4 text-glacier-400" aria-hidden="true" />
+                    <ChevronRight
+                      className="h-4 w-4 text-[#857074] transition-transform group-hover:translate-x-0.5 group-hover:text-[#8F001A]"
+                      aria-hidden="true"
+                    />
                   </div>
                 </Link>
               );
@@ -481,7 +487,7 @@ export function AttendanceRegisterPage() {
             description="Add a batch under this standard to mark and view attendance."
           />
         ) : (
-          <div className="crm-stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {batches.map((batch) => {
               const isMarked = batch.marked_sessions_count > 0;
               const target = `${attendanceRoot}/${routeStandardId}/${batch.id}?period=month&date=${todayIso}`;
@@ -490,33 +496,36 @@ export function AttendanceRegisterPage() {
                   key={batch.id}
                   to={target}
                   onKeyDown={(e) => handleCardKeyDown(target, e)}
-                  className="crm-card-lift crm-surface flex min-h-[104px] flex-col justify-between rounded-2xl border p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-glacier-600"
+                  className="crm-card-lift crm-surface group flex min-h-[108px] flex-col justify-between rounded-2xl border border-[#E5DDD8] p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8F001A]"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-base font-bold text-glacier-950">
+                    <span className="text-base font-bold text-[#2B010B] group-hover:text-[#8F001A]">
                       {batch.name}
                     </span>
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                         isMarked
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-amber-100 text-amber-900"
+                          ? "bg-[#2B010B] text-white"
+                          : "border border-[#FF6B7A]/60 bg-[#FFE7EA] text-[#8F001A]"
                       }`}
                     >
                       {isMarked ? (
-                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                        <CheckCircle2
+                          className="h-3 w-3 text-[#FF6B7A]"
+                          aria-hidden="true"
+                        />
                       ) : (
-                        <Clock className="h-3 w-3" aria-hidden="true" />
+                        <Clock className="h-3 w-3 text-[#8F001A]" aria-hidden="true" />
                       )}
                       {isMarked ? "Marked today" : "Pending today"}
                     </span>
                   </div>
-                  <div className="mt-3 flex items-center justify-between text-xs text-[var(--crm-text-secondary)]">
-                    <span>
+                  <div className="mt-3 flex items-center justify-between text-xs text-[#5C464A]">
+                    <span className="tabular-nums">
                       {batch.students_count}{" "}
                       {batch.students_count === 1 ? "student" : "students"}
                     </span>
-                    <span className="font-semibold text-glacier-600">
+                    <span className="font-semibold text-[#540012] group-hover:underline">
                       Open register →
                     </span>
                   </div>
@@ -530,7 +539,7 @@ export function AttendanceRegisterPage() {
         <div className="space-y-4">
           <div
             ref={pickerRef}
-            className="crm-surface relative rounded-2xl border p-3 sm:p-4"
+            className="crm-surface relative rounded-2xl border border-[#E5DDD8] p-3 sm:p-4"
           >
             {/* Row 1: ‹   December 2026 ▾   › */}
             <div className="flex flex-nowrap items-center justify-between gap-2">
@@ -538,7 +547,7 @@ export function AttendanceRegisterPage() {
                 type="button"
                 onClick={() => stepPeriod(-1)}
                 aria-label={periodParam === "week" ? "Previous week" : "Previous month"}
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#E5DDD8] bg-white text-[#2B010B] hover:border-[#FF6B7A] hover:bg-[#FFE7EA]"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -548,28 +557,28 @@ export function AttendanceRegisterPage() {
                 aria-expanded={pickerOpen}
                 aria-haspopup="dialog"
                 onClick={() => setPickerOpen((v) => !v)}
-                className="inline-flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1 rounded-xl px-2 py-2 text-sm font-bold text-slate-900 hover:bg-slate-100 sm:flex-initial sm:px-4 sm:text-base"
+                className="inline-flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1 rounded-xl px-2 py-2 text-sm font-bold text-[#2B010B] hover:bg-[#FFE7EA]/60 sm:flex-initial sm:px-4 sm:text-base"
               >
                 <span className="truncate">{rangeLabel}</span>
-                <ChevronDown className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+                <ChevronDown className="h-4 w-4 shrink-0 text-[#857074]" aria-hidden="true" />
               </button>
 
               <button
                 type="button"
                 onClick={() => stepPeriod(1)}
                 aria-label={periodParam === "week" ? "Next week" : "Next month"}
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#E5DDD8] bg-white text-[#2B010B] hover:border-[#FF6B7A] hover:bg-[#FFE7EA]"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
             {/* Row 2: [ Month | Week ]   [download icon] */}
-            <div className="mt-2.5 flex flex-nowrap items-center justify-between gap-2 border-t border-glacier-100 pt-2.5">
+            <div className="mt-2.5 flex flex-nowrap items-center justify-between gap-2 border-t border-[#E5DDD8] pt-2.5">
               <div
                 role="group"
                 aria-label="Filter period"
-                className="inline-flex shrink-0 rounded-xl border border-glacier-200 bg-glacier-50/75 p-1"
+                className="inline-flex shrink-0 rounded-xl border border-[#E5DDD8] bg-[#FAF8F5] p-1"
               >
                 <button
                   type="button"
@@ -580,8 +589,8 @@ export function AttendanceRegisterPage() {
                   }}
                   className={`min-h-[44px] rounded-lg px-4 text-xs font-semibold transition ${
                     periodParam === "month"
-                      ? "bg-white text-glacier-800 shadow-sm"
-                      : "text-[var(--crm-text-secondary)] hover:text-glacier-950"
+                      ? "bg-[#540012] text-white shadow-sm"
+                      : "text-[#5C464A] hover:text-[#2B010B]"
                   }`}
                 >
                   Month
@@ -595,8 +604,8 @@ export function AttendanceRegisterPage() {
                   }}
                   className={`min-h-[44px] rounded-lg px-4 text-xs font-semibold transition ${
                     periodParam === "week"
-                      ? "bg-white text-glacier-800 shadow-sm"
-                      : "text-[var(--crm-text-secondary)] hover:text-glacier-950"
+                      ? "bg-[#540012] text-white shadow-sm"
+                      : "text-[#5C464A] hover:text-[#2B010B]"
                   }`}
                 >
                   Week
@@ -609,7 +618,7 @@ export function AttendanceRegisterPage() {
                 title="Export CSV"
                 disabled={exporting || screenLoading}
                 onClick={() => void handleExportCsv()}
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-glacier-200 bg-white text-glacier-600 shadow-sm hover:bg-glacier-50 disabled:opacity-50"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#E5DDD8] bg-white text-[#540012] shadow-sm hover:border-[#FF6B7A] hover:bg-[#FFE7EA] disabled:opacity-50"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -624,7 +633,7 @@ export function AttendanceRegisterPage() {
                     ? "Select week by date"
                     : "Select month and year"
                 }
-                className="crm-drop-enter absolute left-1/2 top-14 z-40 w-[calc(100vw-1.5rem)] max-w-sm -translate-x-1/2 overflow-x-auto rounded-2xl border border-glacier-200 bg-white/95 p-3 shadow-[var(--shadow-glacier-lg)] backdrop-blur-xl sm:max-w-xs sm:p-4"
+                className="crm-drop-enter absolute left-1/2 top-14 z-40 w-[calc(100vw-1.5rem)] max-w-sm -translate-x-1/2 overflow-x-auto rounded-2xl border border-[#E5DDD8] bg-white/95 p-3 shadow-[var(--shadow-glacier-lg)] backdrop-blur-xl sm:max-w-xs sm:p-4"
               >
                 {periodParam === "month" ? (
                   <div>
@@ -633,18 +642,18 @@ export function AttendanceRegisterPage() {
                         type="button"
                         aria-label="Previous year"
                         onClick={() => setPickerYear((y) => y - 1)}
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#E5DDD8] bg-white text-[#2B010B] hover:bg-[#FFE7EA]"
                       >
                         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                       </button>
-                      <span className="text-sm font-bold text-slate-900">
+                      <span className="text-sm font-bold text-[#2B010B]">
                         {pickerYear}
                       </span>
                       <button
                         type="button"
                         aria-label="Next year"
                         onClick={() => setPickerYear((y) => y + 1)}
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#E5DDD8] bg-white text-[#2B010B] hover:bg-[#FFE7EA]"
                       >
                         <ChevronRight className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -668,8 +677,8 @@ export function AttendanceRegisterPage() {
                             }}
                             className={`min-h-[44px] rounded-xl text-xs font-semibold transition ${
                               isSelectedMonth
-                                ? "bg-glacier-600 text-white shadow-sm"
-                                : "bg-glacier-50/70 text-glacier-950 hover:bg-glacier-100 hover:text-glacier-800"
+                                ? "bg-[#540012] text-white shadow-sm"
+                                : "bg-[#FAF8F5] text-[#2B010B] hover:bg-[#FFE7EA] hover:text-[#540012]"
                             }`}
                           >
                             {mName}
@@ -697,14 +706,14 @@ export function AttendanceRegisterPage() {
                   </div>
                 )}
 
-                <div className="mt-3 border-t border-slate-100 pt-2.5">
+                <div className="mt-3 border-t border-[#E5DDD8] pt-2.5">
                   <button
                     type="button"
                     onClick={() => {
                       updateFilterParams({ date: todayIso });
                       setPickerOpen(false);
                     }}
-                    className="min-h-[44px] w-full rounded-xl border border-glacier-200 bg-glacier-50 px-3 py-2 text-xs font-semibold text-glacier-800 hover:bg-glacier-100"
+                    className="min-h-[44px] w-full rounded-xl border border-[#E5DDD8] bg-[#FFE7EA]/70 px-3 py-2 text-xs font-semibold text-[#540012] hover:bg-[#FFE7EA]"
                   >
                     Today
                   </button>
@@ -716,7 +725,7 @@ export function AttendanceRegisterPage() {
           {exportMessage && (
             <div
               role="status"
-              className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"
+              className="rounded-xl border border-[#FF6B7A]/70 bg-[#FFE7EA] px-4 py-3 text-sm font-medium text-[#540012]"
             >
               {exportMessage}
             </div>
@@ -730,31 +739,31 @@ export function AttendanceRegisterPage() {
               description="Add active students to this batch to track their attendance register."
             />
           ) : register ? (
-            <div className="crm-surface overflow-hidden rounded-2xl border">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-glacier-100 bg-glacier-50/65 px-4 py-3">
-                <p className="text-xs font-medium text-slate-600">
+            <div className="crm-surface overflow-hidden rounded-2xl border border-[#E5DDD8]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5DDD8] bg-[#FAF8F5] px-4 py-3">
+                <p className="text-xs font-medium text-[#5C464A]">
                   {register.sessions.length}{" "}
                   {register.sessions.length === 1 ? "session" : "sessions"} in range ·
                   Click any session header to edit it
                 </p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-[#857074]">
                   P = Present · A = Absent · L = Late (counted as attended)
                 </p>
               </div>
 
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-200 text-sm">
-                  <thead className="bg-slate-50">
+                <table className="min-w-full divide-y divide-[#E5DDD8] text-sm">
+                  <thead className="bg-[#FAF8F5]">
                     <tr>
                       <th
                         scope="col"
-                        className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600"
+                        className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[#5C464A]"
                       >
                         Student ID
                       </th>
                       <th
                         scope="col"
-                        className="sticky left-0 z-10 whitespace-nowrap border-r border-glacier-100 bg-glacier-50/90 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-glacier-800 backdrop-blur-sm"
+                        className="sticky left-0 z-10 whitespace-nowrap border-r border-[#E5DDD8] bg-[#FAF8F5]/95 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[#540012] backdrop-blur-sm"
                       >
                         Name
                       </th>
@@ -772,13 +781,13 @@ export function AttendanceRegisterPage() {
                               )
                             }
                             title={`Edit ${formatDate(sess.session_date)} (${sess.label})`}
-                            className="inline-flex min-h-[44px] flex-col items-center justify-center rounded-lg px-2 py-1 text-xs font-semibold text-glacier-600 hover:bg-glacier-50"
+                            className="inline-flex min-h-[44px] flex-col items-center justify-center rounded-lg px-2 py-1 text-xs font-semibold text-[#540012] hover:bg-[#FFE7EA]"
                           >
                             <span className="inline-flex items-center gap-1">
                               {formatDate(sess.session_date)}
                               <Edit3 className="h-3 w-3" aria-hidden="true" />
                             </span>
-                            <span className="text-[11px] font-normal text-slate-500">
+                            <span className="text-[11px] font-normal text-[#857074]">
                               {sess.label}
                             </span>
                           </button>
@@ -786,38 +795,38 @@ export function AttendanceRegisterPage() {
                       ))}
                       <th
                         scope="col"
-                        className="whitespace-nowrap px-3 py-3 text-center text-xs font-semibold uppercase tracking-wider text-emerald-700"
+                        className="whitespace-nowrap px-3 py-3 text-center text-xs font-semibold uppercase tracking-wider text-[#2B010B]"
                       >
                         Present
                       </th>
                       <th
                         scope="col"
-                        className="whitespace-nowrap px-3 py-3 text-center text-xs font-semibold uppercase tracking-wider text-rose-700"
+                        className="whitespace-nowrap px-3 py-3 text-center text-xs font-semibold uppercase tracking-wider text-[#D4193C]"
                       >
                         Absent
                       </th>
                       <th
                         scope="col"
-                        className="whitespace-nowrap px-3 py-3 text-center text-xs font-semibold uppercase tracking-wider text-amber-800"
+                        className="whitespace-nowrap px-3 py-3 text-center text-xs font-semibold uppercase tracking-wider text-[#8F001A]"
                       >
                         Late
                       </th>
                       <th
                         scope="col"
-                        className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-700"
+                        className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-[#540012]"
                       >
                         Percentage
                       </th>
                     </tr>
                   </thead>
 
-                  <tbody className="divide-y divide-slate-200 bg-white tabular-nums">
+                  <tbody className="divide-y divide-[#E5DDD8]/80 bg-white tabular-nums">
                     {register.rows.map((row) => (
                       <tr key={row.student_id} className="crm-row-hover group">
-                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-slate-800">
+                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-[#2B010B]">
                           {row.student_code}
                         </td>
-                        <td className="sticky left-0 z-10 whitespace-nowrap border-r border-glacier-100 bg-white px-4 py-3 font-medium text-glacier-950 group-hover:bg-glacier-50/75">
+                        <td className="sticky left-0 z-10 whitespace-nowrap border-r border-[#E5DDD8] bg-white px-4 py-3 font-medium text-[#2B010B] group-hover:bg-[#FFE7EA]/45">
                           {row.full_name}
                         </td>
                         {register.sessions.map((sess) => {
@@ -826,7 +835,7 @@ export function AttendanceRegisterPage() {
                             return (
                               <td
                                 key={sess.id}
-                                className="whitespace-nowrap px-3 py-3 text-center text-xs text-slate-400"
+                                className="whitespace-nowrap px-3 py-3 text-center text-xs text-[#857074]"
                                 aria-label="Not marked"
                               >
                                 —
@@ -851,16 +860,16 @@ export function AttendanceRegisterPage() {
                             </td>
                           );
                         })}
-                        <td className="whitespace-nowrap px-3 py-3 text-center font-semibold text-emerald-700">
+                        <td className="whitespace-nowrap px-3 py-3 text-center font-semibold text-[#2B010B]">
                           {row.present}
                         </td>
-                        <td className="whitespace-nowrap px-3 py-3 text-center font-semibold text-rose-700">
+                        <td className="whitespace-nowrap px-3 py-3 text-center font-semibold text-[#D4193C]">
                           {row.absent}
                         </td>
-                        <td className="whitespace-nowrap px-3 py-3 text-center font-semibold text-amber-800">
+                        <td className="whitespace-nowrap px-3 py-3 text-center font-semibold text-[#8F001A]">
                           {row.late}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-right font-bold text-slate-900">
+                        <td className="whitespace-nowrap px-4 py-3 text-right font-bold text-[#540012]">
                           {row.total_marked > 0 ? `${row.percentage}%` : "—"}
                         </td>
                       </tr>

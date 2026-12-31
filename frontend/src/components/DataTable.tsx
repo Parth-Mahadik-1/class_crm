@@ -63,7 +63,7 @@ export function DataTable<T>({
 
   const paginationBar =
     pagination && pagination.totalPages > 1 ? (
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5DDD8] bg-[#FAF8F5]/80 px-4 py-3 text-xs text-[#5C464A]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5DDD8] bg-[#FAF8F5]/90 px-4 py-3 text-xs text-[#5C464A]">
         <span className="tabular-nums">
           Page <strong className="text-[#2B010B]">{pagination.page}</strong> of{" "}
           <strong className="text-[#2B010B]">{pagination.totalPages}</strong> (
@@ -74,7 +74,7 @@ export function DataTable<T>({
             type="button"
             disabled={pagination.page <= 1}
             onClick={() => pagination.onPageChange(pagination.page - 1)}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-full border border-[#E5DDD8] bg-white px-3.5 py-2 font-medium text-[#2B010B] hover:bg-[#FFE7EA] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-full border border-[#E5DDD8] bg-white px-3.5 py-2 font-medium text-[#2B010B] hover:border-[#FF6B7A] hover:bg-[#FFE7EA] hover:text-[#540012] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Prev
@@ -83,7 +83,7 @@ export function DataTable<T>({
             type="button"
             disabled={pagination.page >= pagination.totalPages}
             onClick={() => pagination.onPageChange(pagination.page + 1)}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-full border border-[#E5DDD8] bg-white px-3.5 py-2 font-medium text-[#2B010B] hover:bg-[#FFE7EA] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-full border border-[#E5DDD8] bg-white px-3.5 py-2 font-medium text-[#2B010B] hover:border-[#FF6B7A] hover:bg-[#FFE7EA] hover:text-[#540012] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Next
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -95,17 +95,17 @@ export function DataTable<T>({
   return (
     <>
       {renderMobileCard && (
-        <div className="crm-stagger space-y-3 md:hidden">
+        <div className="space-y-3 md:hidden">
           {data.map((row) => (
             <div
               key={keyExtractor(row)}
-              className="crm-surface rounded-2xl border p-4"
+              className="crm-surface rounded-2xl border border-[#E5DDD8] bg-white p-4"
             >
               {renderMobileCard(row)}
             </div>
           ))}
           {paginationBar && (
-            <div className="crm-surface overflow-hidden rounded-2xl border">
+            <div className="crm-surface overflow-hidden rounded-2xl border border-[#E5DDD8]">
               {paginationBar}
             </div>
           )}
@@ -115,11 +115,11 @@ export function DataTable<T>({
       <div
         className={`${
           renderMobileCard ? "hidden md:block" : "block"
-        } crm-surface overflow-hidden rounded-2xl border`}
+        } crm-surface overflow-hidden rounded-2xl border border-[#E5DDD8]`}
       >
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[#E5DDD8] text-left text-sm">
-            <thead className="bg-[#FAF8F5]/90">
+            <thead className="bg-[#FAF8F5]">
               <tr>
                 {columns.map((col) => (
                   <th
@@ -134,7 +134,7 @@ export function DataTable<T>({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5DDD8]/75 bg-white/80">
+            <tbody className="divide-y divide-[#E5DDD8]/75 bg-white">
               {data.map((row) => (
                 <tr key={keyExtractor(row)} className="crm-row-hover">
                   {columns.map((col) => (

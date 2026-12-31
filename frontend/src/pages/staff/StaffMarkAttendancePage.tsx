@@ -44,7 +44,6 @@ import {
 } from "../../services/attendanceService";
 import {
   buildDraftKey,
-  getDefaultSessionLabel,
   getLocalTodayIso,
   readAttendanceDraft,
   removeAttendanceDraft,
@@ -53,7 +52,14 @@ import {
 import { getApiErrorMessage } from "../../utils/errors";
 import { formatDate } from "../../utils/formatters";
 
-const PRESET_LABELS = ["Morning", "Afternoon", "Evening"];
+const PRESET_LABELS = ["Morning", "Afternoon", "Evening"] as const;
+
+function getLiveSessionSlot(now: Date = new Date()): (typeof PRESET_LABELS)[number] {
+  const hour = now.getHours();
+  if (hour < 12) return "Morning";
+  if (hour < 17) return "Afternoon";
+  return "Evening";
+}
 
 interface SavedSummaryState {
   standardName: string;
@@ -77,10 +83,10 @@ export function StaffMarkAttendancePage() {
   const { showToast } = useToast();
 
   const todayIso = useMemo(() => getLocalTodayIso(), []);
-  const defaultLabel = useMemo(() => getDefaultSessionLabel(), []);
+  const defaultLabel = useMemo(() => getLiveSessionSlot(), []);
 
   const standardId = searchParams.get("standard_id") ?? "";
-  const batchId = searchParams.get("batch_id") ?? ""; // empty = All batches
+  const batchId = searchParams.get("batch_id") ?? "";
   const sessionDate = searchParams.get("date") ?? todayIso;
   const sessionLabel = searchParams.get("label") ?? defaultLabel;
 
@@ -130,7 +136,6 @@ export function StaffMarkAttendancePage() {
     return keys.some((k) => marks[k] !== baselineMarks[k]);
   }, [marks, baselineMarks]);
 
-  // Persist unsaved studentId->status draft in sessionStorage
   useEffect(() => {
     if (!standardId || loading) return;
     if (isDirty) {
@@ -383,7 +388,6 @@ export function StaffMarkAttendancePage() {
         updateParam({ label: cleanLabel });
       }
 
-      // Check for next pending batch today
       let nextPending: StaffBatchItem | null = null;
       try {
         const allToday = await fetchStaffBatches({ date: todayIso });
@@ -466,13 +470,13 @@ export function StaffMarkAttendancePage() {
         { label: "Mark" },
       ]}
     >
-      <div className="space-y-4 pb-40 sm:pb-28">
+      <div className="space-y-4 pb-44 sm:pb-32">
         {/* Top bar back + status */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => runWithUnsavedGuard(() => navigate(dashboardPath))}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E5DDD8] bg-white px-3.5 py-2 text-sm font-medium text-[#2B010B] hover:border-[#FF6B7A] hover:bg-[#FFE7EA]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to Dashboard
@@ -480,12 +484,12 @@ export function StaffMarkAttendancePage() {
 
           <div className="flex flex-wrap items-center gap-2">
             {draftRestored && (
-              <span className="rounded-full bg-glacier-50 px-3 py-1 text-xs font-semibold text-glacier-800 ring-1 ring-glacier-200">
+              <span className="rounded-full border border-[#E5DDD8] bg-[#FFE7EA] px-3 py-1 text-xs font-semibold text-[#540012]">
                 Draft restored
               </span>
             )}
             {isDirty && (
-              <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
+              <span className="rounded-full border border-[#FF6B7A]/70 bg-[#FFE7EA] px-3 py-1 text-xs font-semibold text-[#8F001A]">
                 Unsaved changes
               </span>
             )}
@@ -494,17 +498,17 @@ export function StaffMarkAttendancePage() {
 
         {/* Post-Save Summary View */}
         {savedSummary ? (
-          <section className="crm-surface rounded-2xl border border-emerald-200 p-6">
+          <section className="crm-surface rounded-2xl border border-[#E5DDD8] bg-white p-6 shadow-[var(--shadow-glacier-md)]">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#2B010B] text-[#FF6B7A]">
                   <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900">
+                  <h2 className="text-lg font-bold text-[#2B010B]">
                     Attendance Saved
                   </h2>
-                  <p className="mt-0.5 text-sm text-slate-600">
+                  <p className="mt-0.5 text-sm text-[#5C464A]">
                     {savedSummary.standardName} ·{" "}
                     {savedSummary.batchNames.join(", ")} ·{" "}
                     {formatDate(savedSummary.sessionDate)} ({savedSummary.label})
@@ -514,27 +518,27 @@ export function StaffMarkAttendancePage() {
             </div>
 
             <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
-                <p className="text-xs font-medium text-slate-600">Total</p>
-                <p className="mt-1 text-2xl font-bold text-slate-900">
+              <div className="rounded-xl border border-[#E5DDD8] bg-[#FAF8F5] p-3 text-center">
+                <p className="text-xs font-medium text-[#5C464A]">Total</p>
+                <p className="mt-1 text-2xl font-bold tabular-nums text-[#2B010B]">
                   {savedSummary.counts.total}
                 </p>
               </div>
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center">
-                <p className="text-xs font-medium text-emerald-800">Present</p>
-                <p className="mt-1 text-2xl font-bold text-emerald-900">
+              <div className="rounded-xl border border-[#2B010B] bg-[#2B010B] p-3 text-center">
+                <p className="text-xs font-medium text-[#FFE7EA]">Present</p>
+                <p className="mt-1 text-2xl font-bold tabular-nums text-white">
                   {savedSummary.counts.present}
                 </p>
               </div>
-              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-center">
-                <p className="text-xs font-medium text-rose-800">Absent</p>
-                <p className="mt-1 text-2xl font-bold text-rose-900">
+              <div className="rounded-xl border border-[#FF6B7A]/70 bg-[#FFE7EA] p-3 text-center">
+                <p className="text-xs font-medium text-[#8F001A]">Absent</p>
+                <p className="mt-1 text-2xl font-bold tabular-nums text-[#D4193C]">
                   {savedSummary.counts.absent}
                 </p>
               </div>
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-center">
-                <p className="text-xs font-medium text-amber-900">Late</p>
-                <p className="mt-1 text-2xl font-bold text-amber-950">
+              <div className="rounded-xl border border-[#FF6B7A]/50 bg-[#FAF8F5] p-3 text-center">
+                <p className="text-xs font-medium text-[#8F001A]">Late</p>
+                <p className="mt-1 text-2xl font-bold tabular-nums text-[#540012]">
                   {savedSummary.counts.late}
                 </p>
               </div>
@@ -544,7 +548,7 @@ export function StaffMarkAttendancePage() {
               <button
                 type="button"
                 onClick={() => setSavedSummary(null)}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#E5DDD8] bg-white px-4 py-2 text-sm font-semibold text-[#2B010B] hover:border-[#FF6B7A] hover:bg-[#FFE7EA]"
               >
                 Edit Marks
               </button>
@@ -553,7 +557,7 @@ export function StaffMarkAttendancePage() {
                 <button
                   type="button"
                   onClick={() => setShareModalOpen(true)}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-glacier-200 bg-glacier-50 px-4 py-2 text-sm font-semibold text-glacier-800 hover:bg-glacier-100"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#E5DDD8] bg-[#FFE7EA] px-4 py-2 text-sm font-semibold text-[#540012] hover:border-[#FF6B7A]"
                 >
                   <Share2 className="h-4 w-4" aria-hidden="true" />
                   Share
@@ -577,8 +581,8 @@ export function StaffMarkAttendancePage() {
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               ) : (
-                <span className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-800">
-                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                <span className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#2B010B] px-4 py-2 text-sm font-semibold text-white">
+                  <CheckCircle2 className="h-4 w-4 text-[#FF6B7A]" aria-hidden="true" />
                   All batches marked for today
                 </span>
               )}
@@ -587,13 +591,13 @@ export function StaffMarkAttendancePage() {
         ) : (
           <>
             {/* Compact Selection Bar + "Choose another" */}
-            <section className="crm-surface rounded-2xl border p-4 sm:p-5">
+            <section className="crm-surface rounded-2xl border border-[#E5DDD8] p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-glacier-600">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#8F001A]">
                     {standardName || "Select Standard"} · {activeBatchHeading}
                   </p>
-                  <p className="mt-0.5 text-sm font-medium text-glacier-950">
+                  <p className="mt-0.5 text-sm font-medium text-[#2B010B]">
                     {formatDate(sessionDate)} · Session:{" "}
                     <strong>{sessionLabel}</strong>
                   </p>
@@ -603,9 +607,12 @@ export function StaffMarkAttendancePage() {
                   type="button"
                   aria-expanded={pickerOpen}
                   onClick={() => setPickerOpen((v) => !v)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-glacier-200 bg-white px-3.5 py-2 text-xs font-semibold text-glacier-950 hover:bg-glacier-50"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E5DDD8] bg-white px-3.5 py-2 text-xs font-semibold text-[#2B010B] hover:border-[#FF6B7A] hover:bg-[#FFE7EA]"
                 >
-                  <SlidersHorizontal className="h-4 w-4 text-glacier-600" aria-hidden="true" />
+                  <SlidersHorizontal
+                    className="h-4 w-4 text-[#8F001A]"
+                    aria-hidden="true"
+                  />
                   Choose another
                   {pickerOpen ? (
                     <ChevronUp className="h-4 w-4" aria-hidden="true" />
@@ -616,7 +623,7 @@ export function StaffMarkAttendancePage() {
               </div>
 
               {pickerOpen && (
-                <div className="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="mt-4 grid gap-3 border-t border-[#E5DDD8] pt-4 sm:grid-cols-2 lg:grid-cols-4">
                   <FormSelect
                     id="mark-standard"
                     label="Standard"
@@ -652,7 +659,7 @@ export function StaffMarkAttendancePage() {
                   <div>
                     <label
                       htmlFor="mark-date"
-                      className="block text-sm font-medium text-slate-700"
+                      className="block text-sm font-medium text-[#2B010B]"
                     >
                       Date
                     </label>
@@ -666,14 +673,14 @@ export function StaffMarkAttendancePage() {
                         if (!nextDate || nextDate > todayIso) return;
                         runWithUnsavedGuard(() => updateParam({ date: nextDate }));
                       }}
-                      className="mt-1.5 block min-h-[44px] w-full rounded-xl border border-glacier-200 bg-white px-3.5 py-2 text-sm text-glacier-950 focus:border-glacier-600 focus:outline-none focus:ring-2 focus:ring-glacier-400/30"
+                      className="mt-1.5 block min-h-[44px] w-full rounded-xl border border-[#E5DDD8] bg-white px-3.5 py-2 text-sm text-[#2B010B] focus:border-[#8F001A] focus:outline-none focus:ring-2 focus:ring-[#FF6B7A]/25"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="mark-label"
-                      className="block text-sm font-medium text-slate-700"
+                      className="block text-sm font-medium text-[#2B010B]"
                     >
                       Session Label
                     </label>
@@ -690,7 +697,7 @@ export function StaffMarkAttendancePage() {
                         }
                       }}
                       placeholder={defaultLabel}
-                      className="mt-1.5 block min-h-[44px] w-full rounded-xl border border-glacier-200 bg-white px-3.5 py-2 text-sm text-glacier-950 focus:border-glacier-600 focus:outline-none focus:ring-2 focus:ring-glacier-400/30"
+                      className="mt-1.5 block min-h-[44px] w-full rounded-xl border border-[#E5DDD8] bg-white px-3.5 py-2 text-sm text-[#2B010B] focus:border-[#8F001A] focus:outline-none focus:ring-2 focus:ring-[#FF6B7A]/25"
                     />
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {PRESET_LABELS.map((lbl) => (
@@ -703,10 +710,10 @@ export function StaffMarkAttendancePage() {
                               updateParam({ label: lbl });
                             })
                           }
-                          className={`min-h-[32px] rounded-lg px-2.5 py-1 text-xs font-medium ${
+                          className={`min-h-[32px] rounded-lg px-2.5 py-1 text-xs font-semibold ${
                             sessionLabel.toLowerCase() === lbl.toLowerCase()
-                              ? "bg-glacier-600 text-white"
-                              : "bg-glacier-50 text-glacier-800 hover:bg-glacier-100"
+                              ? "bg-[#540012] text-white"
+                              : "border border-[#E5DDD8] bg-[#FAF8F5] text-[#540012] hover:bg-[#FFE7EA]"
                           }`}
                         >
                           {lbl}
@@ -717,10 +724,10 @@ export function StaffMarkAttendancePage() {
                 </div>
               )}
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5DDD8] pt-4">
                 <div className="relative w-full sm:max-w-xs">
                   <Search
-                    className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400"
+                    className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#857074]"
                     aria-hidden="true"
                   />
                   <input
@@ -729,7 +736,7 @@ export function StaffMarkAttendancePage() {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search student name or ID..."
                     aria-label="Search students"
-                    className="block min-h-[44px] w-full rounded-xl border border-glacier-200 bg-white py-2 pl-9 pr-3 text-sm text-glacier-950 placeholder-slate-400 focus:border-glacier-600 focus:outline-none focus:ring-2 focus:ring-glacier-400/30"
+                    className="block min-h-[44px] w-full rounded-xl border border-[#E5DDD8] bg-white py-2 pl-9 pr-3 text-sm text-[#2B010B] placeholder-[#857074] focus:border-[#8F001A] focus:outline-none focus:ring-2 focus:ring-[#FF6B7A]/25"
                   />
                 </div>
 
@@ -737,15 +744,15 @@ export function StaffMarkAttendancePage() {
                   <button
                     type="button"
                     onClick={() => markAllVisible("present")}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#2B010B] bg-[#2B010B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#540012]"
                   >
-                    <Check className="h-4 w-4" aria-hidden="true" />
+                    <Check className="h-4 w-4 text-[#FF6B7A]" aria-hidden="true" />
                     Mark all present
                   </button>
                   <button
                     type="button"
                     onClick={() => markAllVisible("absent")}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#FF6B7A] bg-[#FFE7EA] px-3.5 py-2 text-xs font-semibold text-[#8F001A] hover:bg-[#D4193C] hover:text-white"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                     Mark all absent
@@ -758,11 +765,11 @@ export function StaffMarkAttendancePage() {
             {anyAlreadyMarked && !loading && (
               <div
                 role="status"
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-glacier-200 bg-glacier-50/90 px-4 py-3 text-sm text-glacier-950"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5DDD8] bg-[#FFE7EA]/65 px-4 py-3 text-sm text-[#2B010B]"
               >
                 <div className="flex items-start gap-2.5">
                   <Info
-                    className="mt-0.5 h-4 w-4 shrink-0 text-glacier-600"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#8F001A]"
                     aria-hidden="true"
                   />
                   <span>
@@ -775,7 +782,7 @@ export function StaffMarkAttendancePage() {
                   <button
                     type="button"
                     onClick={() => setShareModalOpen(true)}
-                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-glacier-200 bg-white px-3.5 py-2 text-xs font-semibold text-glacier-800 shadow-sm hover:bg-glacier-100/70"
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E5DDD8] bg-white px-3.5 py-2 text-xs font-semibold text-[#540012] shadow-sm hover:border-[#FF6B7A] hover:bg-[#FFE7EA]"
                   >
                     <Share2 className="h-4 w-4" aria-hidden="true" />
                     Share
@@ -787,7 +794,7 @@ export function StaffMarkAttendancePage() {
             {loadError && (
               <div
                 role="alert"
-                className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+                className="rounded-xl border border-[#FF6B7A] bg-[#FFE7EA] px-4 py-3 text-sm font-medium text-[#540012]"
               >
                 {loadError}
               </div>
@@ -807,16 +814,16 @@ export function StaffMarkAttendancePage() {
                   <section key={batch.id} className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                       <div className="flex items-center gap-2">
-                        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
+                        <h2 className="text-sm font-bold uppercase tracking-wider text-[#540012]">
                           {batch.name}
                         </h2>
-                        <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-700">
+                        <span className="rounded-full border border-[#E5DDD8] bg-[#FAF8F5] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-[#2B010B]">
                           {batch.students.length}
                         </span>
                         {batch.existing_session && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#2B010B] px-2.5 py-0.5 text-xs font-semibold text-white">
                             <CheckCircle2
-                              className="h-3.5 w-3.5"
+                              className="h-3.5 w-3.5 text-[#FF6B7A]"
                               aria-hidden="true"
                             />
                             Already marked
@@ -829,11 +836,11 @@ export function StaffMarkAttendancePage() {
                     </div>
 
                     {batch.students.length === 0 ? (
-                      <p className="rounded-xl border border-slate-200 bg-white px-4 py-4 text-sm text-slate-500">
+                      <p className="rounded-xl border border-[#E5DDD8] bg-white px-4 py-4 text-sm text-[#5C464A]">
                         No matching students in {batch.name}.
                       </p>
                     ) : (
-                      <div className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                      <div className="divide-y divide-[#E5DDD8] overflow-hidden rounded-2xl border border-[#E5DDD8] bg-white shadow-[var(--shadow-glacier-sm)]">
                         {batch.students.map((student) => {
                           const status = marks[student.id] ?? "present";
                           return (
@@ -886,11 +893,14 @@ export function StaffMarkAttendancePage() {
                                   }
                                   className={`inline-flex min-h-[44px] items-center justify-center gap-1 rounded-full border px-2.5 py-2 text-xs font-semibold transition sm:gap-1.5 sm:px-3.5 ${
                                     status === "absent"
-                                      ? "border-[#8F001A] bg-[#8F001A] text-white shadow-sm"
+                                      ? "border-[#D4193C] bg-[#D4193C] text-white shadow-sm"
                                       : "border-[#E5DDD8] bg-[#FAF8F5] text-[#2B010B] hover:bg-[#FFE7EA]"
                                   }`}
                                 >
-                                  <X className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
+                                  <X
+                                    className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4"
+                                    aria-hidden="true"
+                                  />
                                   <span>Absent</span>
                                 </button>
 
@@ -902,8 +912,8 @@ export function StaffMarkAttendancePage() {
                                   }
                                   className={`inline-flex min-h-[44px] items-center justify-center gap-1 rounded-full border px-2.5 py-2 text-xs font-semibold transition sm:gap-1.5 sm:px-3.5 ${
                                     status === "late"
-                                      ? "border-amber-700 bg-amber-700 text-white shadow-sm"
-                                      : "border-[#E5DDD8] bg-[#FAF8F5] text-[#2B010B] hover:bg-amber-50"
+                                      ? "border-[#8F001A] bg-[#8F001A] text-white shadow-sm"
+                                      : "border-[#E5DDD8] bg-[#FAF8F5] text-[#2B010B] hover:border-[#FF6B7A] hover:bg-[#FFE7EA]"
                                   }`}
                                 >
                                   <Clock
@@ -933,11 +943,11 @@ export function StaffMarkAttendancePage() {
             {saveError && (
               <div
                 role="alert"
-                className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800"
+                className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-[#FF6B7A] bg-[#FFE7EA] px-3 py-2 text-xs font-medium text-[#540012]"
               >
                 <span className="flex items-center gap-1.5">
                   <AlertCircle
-                    className="h-4 w-4 shrink-0"
+                    className="h-4 w-4 shrink-0 text-[#D4193C]"
                     aria-hidden="true"
                   />
                   {saveError}
@@ -946,7 +956,7 @@ export function StaffMarkAttendancePage() {
                   type="button"
                   onClick={() => void handleSave(false)}
                   disabled={saving}
-                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-md bg-rose-600 px-2.5 py-1 font-semibold text-white hover:bg-rose-700"
+                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-md bg-[#D4193C] px-2.5 py-1 font-semibold text-white hover:bg-[#8F001A]"
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   Retry
@@ -955,16 +965,16 @@ export function StaffMarkAttendancePage() {
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold sm:gap-3 sm:text-sm">
-                <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-emerald-800">
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tabular-nums sm:gap-3 sm:text-sm">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-[#2B010B] px-2.5 py-1 text-white">
+                  <Check className="h-3.5 w-3.5 text-[#FF6B7A]" aria-hidden="true" />
                   Present: {counts.present}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-rose-800">
+                <span className="inline-flex items-center gap-1 rounded-lg border border-[#FF6B7A]/70 bg-[#FFE7EA] px-2.5 py-1 text-[#D4193C]">
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                   Absent: {counts.absent}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 text-amber-800">
+                <span className="inline-flex items-center gap-1 rounded-lg border border-[#E5DDD8] bg-white px-2.5 py-1 text-[#8F001A]">
                   <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                   Late: {counts.late}
                 </span>

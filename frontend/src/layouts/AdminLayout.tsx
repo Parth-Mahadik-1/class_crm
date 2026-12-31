@@ -10,7 +10,7 @@ import {
 import {
   AppShellLayout,
   type BreadcrumbItem,
-  type NavItem,
+  type NavGroup,
 } from "./AppShellLayout";
 
 export type { BreadcrumbItem };
@@ -26,13 +26,28 @@ interface AdminLayoutProps {
   children: ReactNode;
 }
 
-const ADMIN_NAV_ITEMS: NavItem[] = [
-  { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/admin/attendance", label: "Attendance", icon: ClipboardCheck },
-  { to: "/admin/students", label: "Students", icon: GraduationCap },
-  { to: "/admin/staff", label: "Staff", icon: Briefcase },
-  { to: "/admin/standards", label: "Standards", icon: Layers },
-  { to: "/admin/batches", label: "Batches", icon: Users },
+const ADMIN_NAV_GROUPS: NavGroup[] = [
+  {
+    label: "Daily Sessions",
+    items: [
+      { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { to: "/admin/attendance", label: "Attendance", icon: ClipboardCheck },
+    ],
+  },
+  {
+    label: "People",
+    items: [
+      { to: "/admin/students", label: "Students", icon: GraduationCap },
+      { to: "/admin/staff", label: "Staff", icon: Briefcase },
+    ],
+  },
+  {
+    label: "Academics",
+    items: [
+      { to: "/admin/standards", label: "Standards", icon: Layers },
+      { to: "/admin/batches", label: "Batches", icon: Users },
+    ],
+  },
 ];
 
 export function AdminLayout({
@@ -49,7 +64,7 @@ export function AdminLayout({
     <AppShellLayout
       consoleName="Admin Console"
       roleLabel="Administrator"
-      navItems={ADMIN_NAV_ITEMS}
+      navGroups={ADMIN_NAV_GROUPS}
       profilePath="/admin/profile"
       title={title}
       subtitle={subtitle}
