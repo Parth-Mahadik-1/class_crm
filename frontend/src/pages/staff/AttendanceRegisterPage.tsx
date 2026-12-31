@@ -398,7 +398,7 @@ export function AttendanceRegisterPage() {
         to={`${markBasePath}?standard_id=${routeStandardId}${
           routeBatchId ? `&batch_id=${routeBatchId}` : ""
         }&date=${todayIso}&label=${encodeURIComponent(defaultLabel)}`}
-        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
+        className="glacier-btn-primary inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
       >
         <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
         Mark Attendance
@@ -437,7 +437,7 @@ export function AttendanceRegisterPage() {
             description="Create a standard and batch before recording attendance."
           />
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="crm-stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {standards.map((std) => {
               const target = `${attendanceRoot}/${std.id}`;
               return (
@@ -445,25 +445,25 @@ export function AttendanceRegisterPage() {
                   key={std.id}
                   to={target}
                   onKeyDown={(e) => handleCardKeyDown(target, e)}
-                  className="crm-card-lift flex min-h-[104px] flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                  className="crm-card-lift crm-surface flex min-h-[104px] flex-col justify-between rounded-2xl border p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-glacier-600"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-base font-bold text-slate-900">
+                    <span className="text-base font-bold text-glacier-950">
                       {std.name}
                     </span>
                     <BookOpen
-                      className="h-4 w-4 shrink-0 text-indigo-600"
+                      className="h-4 w-4 shrink-0 text-glacier-600"
                       aria-hidden="true"
                     />
                   </div>
-                  <div className="mt-3 flex items-center justify-between text-xs text-slate-600">
+                  <div className="mt-3 flex items-center justify-between text-xs text-[var(--crm-text-secondary)]">
                     <span>
                       {std.batches_count}{" "}
                       {std.batches_count === 1 ? "batch" : "batches"} ·{" "}
                       {std.students_count}{" "}
                       {std.students_count === 1 ? "student" : "students"}
                     </span>
-                    <ChevronRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                    <ChevronRight className="h-4 w-4 text-glacier-400" aria-hidden="true" />
                   </div>
                 </Link>
               );
@@ -481,7 +481,7 @@ export function AttendanceRegisterPage() {
             description="Add a batch under this standard to mark and view attendance."
           />
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="crm-stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {batches.map((batch) => {
               const isMarked = batch.marked_sessions_count > 0;
               const target = `${attendanceRoot}/${routeStandardId}/${batch.id}?period=month&date=${todayIso}`;
@@ -490,10 +490,10 @@ export function AttendanceRegisterPage() {
                   key={batch.id}
                   to={target}
                   onKeyDown={(e) => handleCardKeyDown(target, e)}
-                  className="crm-card-lift flex min-h-[104px] flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                  className="crm-card-lift crm-surface flex min-h-[104px] flex-col justify-between rounded-2xl border p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-glacier-600"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-base font-bold text-slate-900">
+                    <span className="text-base font-bold text-glacier-950">
                       {batch.name}
                     </span>
                     <span
@@ -511,12 +511,12 @@ export function AttendanceRegisterPage() {
                       {isMarked ? "Marked today" : "Pending today"}
                     </span>
                   </div>
-                  <div className="mt-3 flex items-center justify-between text-xs text-slate-600">
+                  <div className="mt-3 flex items-center justify-between text-xs text-[var(--crm-text-secondary)]">
                     <span>
                       {batch.students_count}{" "}
                       {batch.students_count === 1 ? "student" : "students"}
                     </span>
-                    <span className="font-semibold text-indigo-700">
+                    <span className="font-semibold text-glacier-600">
                       Open register →
                     </span>
                   </div>
@@ -530,7 +530,7 @@ export function AttendanceRegisterPage() {
         <div className="space-y-4">
           <div
             ref={pickerRef}
-            className="relative rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"
+            className="crm-surface relative rounded-2xl border p-3 sm:p-4"
           >
             {/* Row 1: ‹   December 2026 ▾   › */}
             <div className="flex flex-nowrap items-center justify-between gap-2">
@@ -565,11 +565,11 @@ export function AttendanceRegisterPage() {
             </div>
 
             {/* Row 2: [ Month | Week ]   [download icon] */}
-            <div className="mt-2.5 flex flex-nowrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+            <div className="mt-2.5 flex flex-nowrap items-center justify-between gap-2 border-t border-glacier-100 pt-2.5">
               <div
                 role="group"
                 aria-label="Filter period"
-                className="inline-flex shrink-0 rounded-xl border border-slate-200 bg-slate-100 p-1"
+                className="inline-flex shrink-0 rounded-xl border border-glacier-200 bg-glacier-50/75 p-1"
               >
                 <button
                   type="button"
@@ -580,8 +580,8 @@ export function AttendanceRegisterPage() {
                   }}
                   className={`min-h-[44px] rounded-lg px-4 text-xs font-semibold transition ${
                     periodParam === "month"
-                      ? "bg-white text-indigo-700 shadow-sm"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-white text-glacier-800 shadow-sm"
+                      : "text-[var(--crm-text-secondary)] hover:text-glacier-950"
                   }`}
                 >
                   Month
@@ -595,8 +595,8 @@ export function AttendanceRegisterPage() {
                   }}
                   className={`min-h-[44px] rounded-lg px-4 text-xs font-semibold transition ${
                     periodParam === "week"
-                      ? "bg-white text-indigo-700 shadow-sm"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-white text-glacier-800 shadow-sm"
+                      : "text-[var(--crm-text-secondary)] hover:text-glacier-950"
                   }`}
                 >
                   Week
@@ -609,7 +609,7 @@ export function AttendanceRegisterPage() {
                 title="Export CSV"
                 disabled={exporting || screenLoading}
                 onClick={() => void handleExportCsv()}
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white text-indigo-600 shadow-sm hover:bg-slate-50 disabled:opacity-50"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-glacier-200 bg-white text-glacier-600 shadow-sm hover:bg-glacier-50 disabled:opacity-50"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -624,7 +624,7 @@ export function AttendanceRegisterPage() {
                     ? "Select week by date"
                     : "Select month and year"
                 }
-                className="crm-panel-enter absolute left-1/2 top-14 z-40 w-[calc(100vw-1.5rem)] max-w-sm -translate-x-1/2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-xl sm:max-w-xs sm:p-4"
+                className="crm-drop-enter absolute left-1/2 top-14 z-40 w-[calc(100vw-1.5rem)] max-w-sm -translate-x-1/2 overflow-x-auto rounded-2xl border border-glacier-200 bg-white/95 p-3 shadow-[var(--shadow-glacier-lg)] backdrop-blur-xl sm:max-w-xs sm:p-4"
               >
                 {periodParam === "month" ? (
                   <div>
@@ -668,8 +668,8 @@ export function AttendanceRegisterPage() {
                             }}
                             className={`min-h-[44px] rounded-xl text-xs font-semibold transition ${
                               isSelectedMonth
-                                ? "bg-indigo-600 text-white shadow-sm"
-                                : "bg-slate-50 text-slate-800 hover:bg-indigo-50 hover:text-indigo-700"
+                                ? "bg-glacier-600 text-white shadow-sm"
+                                : "bg-glacier-50/70 text-glacier-950 hover:bg-glacier-100 hover:text-glacier-800"
                             }`}
                           >
                             {mName}
@@ -704,7 +704,7 @@ export function AttendanceRegisterPage() {
                       updateFilterParams({ date: todayIso });
                       setPickerOpen(false);
                     }}
-                    className="min-h-[44px] w-full rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                    className="min-h-[44px] w-full rounded-xl border border-glacier-200 bg-glacier-50 px-3 py-2 text-xs font-semibold text-glacier-800 hover:bg-glacier-100"
                   >
                     Today
                   </button>
@@ -730,8 +730,8 @@ export function AttendanceRegisterPage() {
               description="Add active students to this batch to track their attendance register."
             />
           ) : register ? (
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-3">
+            <div className="crm-surface overflow-hidden rounded-2xl border">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-glacier-100 bg-glacier-50/65 px-4 py-3">
                 <p className="text-xs font-medium text-slate-600">
                   {register.sessions.length}{" "}
                   {register.sessions.length === 1 ? "session" : "sessions"} in range ·
@@ -754,7 +754,7 @@ export function AttendanceRegisterPage() {
                       </th>
                       <th
                         scope="col"
-                        className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600"
+                        className="sticky left-0 z-10 whitespace-nowrap border-r border-glacier-100 bg-glacier-50/90 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-glacier-800 backdrop-blur-sm"
                       >
                         Name
                       </th>
@@ -772,7 +772,7 @@ export function AttendanceRegisterPage() {
                               )
                             }
                             title={`Edit ${formatDate(sess.session_date)} (${sess.label})`}
-                            className="inline-flex min-h-[44px] flex-col items-center justify-center rounded-lg px-2 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50"
+                            className="inline-flex min-h-[44px] flex-col items-center justify-center rounded-lg px-2 py-1 text-xs font-semibold text-glacier-600 hover:bg-glacier-50"
                           >
                             <span className="inline-flex items-center gap-1">
                               {formatDate(sess.session_date)}
@@ -811,13 +811,13 @@ export function AttendanceRegisterPage() {
                     </tr>
                   </thead>
 
-                  <tbody className="divide-y divide-slate-200 bg-white">
+                  <tbody className="divide-y divide-slate-200 bg-white tabular-nums">
                     {register.rows.map((row) => (
-                      <tr key={row.student_id} className="crm-row-hover">
+                      <tr key={row.student_id} className="crm-row-hover group">
                         <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-slate-800">
                           {row.student_code}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-900">
+                        <td className="sticky left-0 z-10 whitespace-nowrap border-r border-glacier-100 bg-white px-4 py-3 font-medium text-glacier-950 group-hover:bg-glacier-50/75">
                           {row.full_name}
                         </td>
                         {register.sessions.map((sess) => {

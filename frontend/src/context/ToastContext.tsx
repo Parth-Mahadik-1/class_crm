@@ -27,21 +27,15 @@ interface ToastContextValue {
 
 export const ToastContext = createContext<ToastContextValue | null>(null);
 
-const STYLE_MAP: Record<ToastType, { border: string; icon: typeof CheckCircle2; iconColor: string }> = {
+const STYLE_MAP: Record<ToastType, { iconColor: string }> = {
   success: {
-    border: "border-emerald-200 bg-emerald-50 text-emerald-950",
-    icon: CheckCircle2,
-    iconColor: "text-emerald-600",
+    iconColor: "text-[#FFE7EA]",
   },
   error: {
-    border: "border-rose-200 bg-rose-50 text-rose-950",
-    icon: AlertCircle,
-    iconColor: "text-rose-600",
+    iconColor: "text-[#FF6B7A]",
   },
   info: {
-    border: "border-sky-200 bg-sky-50 text-sky-950",
-    icon: Info,
-    iconColor: "text-sky-600",
+    iconColor: "text-[#FF6B7A]",
   },
 };
 
@@ -73,29 +67,34 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed right-4 top-4 z-50 flex w-full max-w-sm flex-col gap-2.5"
+        className="pointer-events-none fixed left-4 right-4 top-4 z-[80] flex flex-col gap-2.5 sm:left-auto sm:w-full sm:max-w-sm"
       >
         {toasts.map((toast) => {
           const cfg = STYLE_MAP[toast.type];
-          const Icon = cfg.icon;
+          const Icon =
+            toast.type === "success"
+              ? CheckCircle2
+              : toast.type === "error"
+                ? AlertCircle
+                : Info;
           return (
             <div
               key={toast.id}
               role="status"
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-md ${cfg.border}`}
+              className="crm-panel-enter pointer-events-auto flex items-start gap-3 rounded-2xl bg-[#2B010B] p-3.5 text-white shadow-[var(--shadow-glacier-lg)]"
             >
               <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${cfg.iconColor}`} />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">{toast.title}</p>
+                <p className="text-sm font-semibold text-white">{toast.title}</p>
                 {toast.message && (
-                  <p className="mt-0.5 text-xs opacity-90">{toast.message}</p>
+                  <p className="mt-0.5 text-xs text-white/80">{toast.message}</p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => dismissToast(toast.id)}
                 aria-label="Dismiss notification"
-                className="rounded p-0.5 opacity-60 hover:opacity-100"
+                className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-full p-1 text-white/70 hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>

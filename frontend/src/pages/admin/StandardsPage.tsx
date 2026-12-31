@@ -310,7 +310,7 @@ export function StandardsPage() {
         render: (row) => (
           <Link
             to={`/admin/batches?standard_id=${row.id}`}
-            className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+            className="inline-flex items-center rounded-full bg-glacier-50 px-2.5 py-0.5 text-xs font-semibold text-glacier-800 ring-1 ring-glacier-200 hover:bg-glacier-100"
           >
             {row.batches_count} {row.batches_count === 1 ? "batch" : "batches"}
           </Link>
@@ -403,18 +403,18 @@ export function StandardsPage() {
   return (
     <AdminLayout
       title="Standards"
-      subtitle="Manage class levels and courses. Unused standards can be deleted; active ones can be deactivated."
+      subtitle="Class levels and courses."
       breadcrumbs={[
         { label: "Dashboard", to: "/admin/dashboard" },
         { label: "Standards" },
       ]}
     >
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-1">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="crm-surface min-w-0 rounded-2xl border p-4 sm:p-5 lg:col-span-1">
+          <h2 className="crm-section-title text-glacier-950">
             Add New Standard
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[var(--crm-text-muted)]">
             Example: 10th, 12th Science, JEE Foundation.
           </p>
 
@@ -432,10 +432,10 @@ export function StandardsPage() {
               {...register("name")}
             />
 
-            <label className="flex items-center gap-2 text-sm text-slate-700">
+            <label className="flex min-h-[44px] items-center gap-2 text-sm text-glacier-950">
               <input
                 type="checkbox"
-                className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                className="h-4 w-4 rounded border-glacier-200 text-glacier-600 focus:ring-glacier-400"
                 {...register("is_active")}
               />
               <span>Active standard</span>
@@ -444,7 +444,7 @@ export function StandardsPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="glacier-btn-primary inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Plus className="h-4 w-4" />
               {isSubmitting ? "Creating..." : "Create Standard"}
@@ -469,19 +469,94 @@ export function StandardsPage() {
             loading={loading}
             loadingMessage="Loading standards..."
             emptyTitle="No standards created yet"
-            emptyDescription="Create your first academic standard using the form on the left."
+            emptyDescription="Create your first academic standard using the form."
+            renderMobileCard={(row) => {
+              const unused = row.batches_count === 0 && row.students_count === 0;
+              return (
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-base font-semibold text-slate-900">
+                        {row.name}
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                        <Link
+                          to={`/admin/batches?standard_id=${row.id}`}
+                          className="font-semibold text-glacier-600 hover:text-glacier-800 hover:underline"
+                        >
+                          {row.batches_count} {row.batches_count === 1 ? "batch" : "batches"}
+                        </Link>
+                        <span>·</span>
+                        <span className="tabular-nums">
+                          {row.students_count} {row.students_count === 1 ? "student" : "students"}
+                        </span>
+                      </div>
+                    </div>
+                    <StatusBadge active={row.is_active} />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5">
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(row)}
+                      aria-label={`Edit ${row.name}`}
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openHistory(row)}
+                      aria-label={`History for ${row.name}`}
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      <History className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setUndoTarget(row)}
+                      aria-label={`Undo last edit for ${row.name}`}
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-amber-200 px-2.5 text-xs font-medium text-amber-700 hover:bg-amber-50"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStatusTarget(row)}
+                      aria-label={row.is_active ? `Deactivate ${row.name}` : `Reactivate ${row.name}`}
+                      className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border px-2.5 text-xs font-medium ${
+                        row.is_active
+                          ? "border-rose-200 text-rose-600 hover:bg-rose-50"
+                          : "border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+                      }`}
+                    >
+                      <Power className="h-3.5 w-3.5" />
+                    </button>
+                    {unused && (
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(row)}
+                        aria-label={`Delete ${row.name}`}
+                        className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-rose-200 px-2.5 text-xs font-medium text-rose-600 hover:bg-rose-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            }}
           />
         </section>
       </div>
 
       {editingStandard && (
         <div
-          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-3 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="edit-standard-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+          <div className="crm-panel-enter w-full max-w-md rounded-2xl border border-slate-200 bg-white p-4 shadow-xl sm:p-6">
             <div className="flex items-center justify-between">
               <h2
                 id="edit-standard-title"
@@ -493,7 +568,7 @@ export function StandardsPage() {
                 type="button"
                 onClick={() => setEditingStandard(null)}
                 aria-label="Close edit standard"
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -510,10 +585,10 @@ export function StandardsPage() {
                 error={editForm.formState.errors.name?.message}
                 {...editForm.register("name")}
               />
-              <label className="flex items-center gap-2 text-sm text-slate-700">
+              <label className="flex min-h-[44px] items-center gap-2 text-sm text-slate-700">
                 <input
                   type="checkbox"
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  className="h-4 w-4 rounded border-glacier-200 text-glacier-600 focus:ring-glacier-400"
                   {...editForm.register("is_active")}
                 />
                 <span>Active standard (offered for new students)</span>
@@ -522,13 +597,13 @@ export function StandardsPage() {
                 <button
                   type="button"
                   onClick={() => setEditingStandard(null)}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="min-h-[44px] rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                  className="glacier-btn-primary min-h-[44px] rounded-xl px-4 py-2 text-sm font-semibold"
                 >
                   Review Changes
                 </button>
@@ -549,7 +624,7 @@ export function StandardsPage() {
 
       <HistoryModal
         open={Boolean(historyTarget)}
-        title={`${historyTarget?.name ?? "Standard"} — Change History`}
+        title={`${historyTarget?.name ?? "Standard"} History`}
         entries={historyEntries}
         loading={historyLoading}
         error={historyError}

@@ -1,6 +1,6 @@
 import {
+  ArrowRight,
   BookOpen,
-  Calendar,
   ChevronRight,
   ClipboardCheck,
   Layers,
@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { CardGridSkeleton, EmptyState } from "../../components";
 import { TodayBatchCards } from "../../components/TodayBatchCards";
+import { useAuth } from "../../hooks/useAuth";
 import { PortalLayout } from "../../layouts/PortalLayout";
 import {
   fetchStaffBatches,
@@ -18,6 +19,7 @@ import {
   type StaffBatchItem,
   type StaffStandardItem,
 } from "../../services/attendanceService";
+import { APP_BRAND } from "../../utils/brand";
 import { getApiErrorMessage } from "../../utils/errors";
 
 function getLocalTodayIso(): string {
@@ -29,18 +31,15 @@ function getLocalTodayIso(): string {
 }
 
 export function StaffDashboardPage() {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const todayIso = useMemo(() => getLocalTodayIso(), []);
-  const todayFormatted = useMemo(
-    () =>
-      new Date().toLocaleDateString(undefined, {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      }),
-    []
-  );
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setNow(new Date()), 30_000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   const [standards, setStandards] = useState<StaffStandardItem[]>([]);
   const [batches, setBatches] = useState<StaffBatchItem[]>([]);
@@ -87,71 +86,132 @@ export function StaffDashboardPage() {
   );
   const pendingCount = batches.length - markedCount;
 
+  const timeFormatted = useMemo(
+    () =>
+      now
+        .toLocaleTimeString(undefined, {
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        })
+        .toLowerCase(),
+    [now]
+  );
+
+  const dateFormatted = useMemo(
+    () =>
+      now.toLocaleDateString("en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      }),
+    [now]
+  );
+
+  const displayName = user?.full_name || user?.login_id || "Staff";
+
   return (
     <PortalLayout title="Dashboard" isDashboard>
-      <div className="space-y-6">
-        {/* Today's Banner */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-                <Calendar className="h-3.5 w-3.5" />
-                {todayFormatted}
-              </div>
-              <h2 className="mt-2 text-xl font-bold text-slate-900">
-                Today&apos;s Attendance
-              </h2>
-              <p className="mt-0.5 text-sm text-slate-600">
-                Pick a standard and batch to mark attendance in seconds.
-              </p>
+      <div className="space-y-8">
+        {/* BBM-Style Editorial Hero Greeting + Clock */}
+        <section className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-[36px] font-semibold leading-[1.04] tracking-[-0.04em] text-[#2B010B] sm:text-[48px] lg:text-[52px]">
+              <span className="block text-[#857074]">Hi {displayName},</span>
+              <span>
+                {markedCount} of {batches.length}{" "}
+                {batches.length === 1 ? "batch" : "batches"} marked.
+              </span>
+            </h1>
+
+            <div className="mt-3.5 flex flex-wrap items-center gap-2 text-sm text-[#5C464A]">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  pendingCount === 0 ? "bg-[#2B010B]" : "bg-[#D4193C]"
+                }`}
+                aria-hidden="true"
+              />
+              <span className="tabular-nums">
+                {markedCount} marked today · {pendingCount} pending
+              </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-center">
-                <p className="text-xs font-medium text-emerald-700">
-                  Marked Today
-                </p>
-                <p className="text-lg font-bold text-emerald-900">
-                  {markedCount}
-                </p>
-              </div>
-              <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-center">
-                <p className="text-xs font-medium text-amber-700">
-                  Pending Today
-                </p>
-                <p className="text-lg font-bold text-amber-900">
-                  {pendingCount}
-                </p>
-              </div>
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <Link
+                to="/staff/mark"
+                className="glacier-btn-primary inline-flex min-h-[46px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold"
+              >
+                <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+                Mark Attendance
+              </Link>
+              <Link
+                to="/staff/attendance"
+                className="glacier-btn-secondary inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium"
+              >
+                Open Register
+                <ArrowRight className="h-3.5 w-3.5 text-[#8F001A]" aria-hidden="true" />
+              </Link>
             </div>
+          </div>
+
+          <div className="shrink-0 lg:text-right">
+            <p className="text-[44px] font-semibold leading-none tracking-[-0.045em] tabular-nums text-[#2B010B] sm:text-[56px] lg:text-[64px]">
+              {timeFormatted}
+            </p>
+            <p className="mt-2 text-sm font-medium text-[#5C464A]">
+              {dateFormatted}
+            </p>
+            <p className="mt-0.5 text-xs text-[#857074]">
+              {APP_BRAND.name} · Staff Console
+            </p>
+          </div>
+        </section>
+
+        {/* 4-Column Hairline Strip */}
+        <section className="grid grid-cols-2 border-y border-[#E5DDD8] lg:grid-cols-4 lg:divide-x lg:divide-[#E5DDD8]">
+          <div className="border-b border-r border-[#E5DDD8] p-4 sm:px-6 sm:py-5 lg:border-b-0 lg:border-r-0">
+            <p className="text-xs font-medium text-[#857074]">Standards</p>
+            <p className="crm-kpi-value mt-2 text-[#2B010B]">{standards.length}</p>
+          </div>
+          <div className="border-b border-[#E5DDD8] p-4 sm:px-6 sm:py-5 lg:border-b-0">
+            <p className="text-xs font-medium text-[#857074]">Total Batches</p>
+            <p className="crm-kpi-value mt-2 text-[#2B010B]">{batches.length}</p>
+          </div>
+          <div className="border-r border-[#E5DDD8] p-4 sm:px-6 sm:py-5 lg:border-r-0">
+            <p className="text-xs font-medium text-[#2B010B]">Marked Today</p>
+            <p className="crm-kpi-value mt-2 text-[#2B010B]">{markedCount}</p>
+          </div>
+          <div className="p-4 sm:px-6 sm:py-5">
+            <p className="text-xs font-medium text-[#8F001A]">Pending Today</p>
+            <p className="crm-kpi-value mt-2 text-[#8F001A]">{pendingCount}</p>
           </div>
         </section>
 
         {error && (
           <div
             role="alert"
-            className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+            className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900"
           >
             {error}
           </div>
         )}
 
-        {/* Today's Batches (Pending First) */}
+        {/* Today's Batches */}
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-base font-semibold text-slate-900">
+              <h3 className="text-xl font-semibold tracking-tight text-[#2B010B]">
                 Today&apos;s Batches
               </h3>
-              <p className="text-xs text-slate-500">
-                Pending batches appear first. Tap a card to mark attendance immediately.
+              <p className="text-xs text-[#857074]">
+                Pending batches appear first. Select a batch to mark attendance.
               </p>
             </div>
             <Link
               to="/staff/attendance"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="glacier-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
             >
-              <ClipboardCheck className="h-4 w-4 text-indigo-600" />
+              <ClipboardCheck className="h-4 w-4 text-[#8F001A]" />
               Open Register
             </Link>
           </div>
@@ -163,121 +223,121 @@ export function StaffDashboardPage() {
           />
         </section>
 
-        {/* Standards Grid */}
-        <section className="space-y-3">
-          <h3 className="text-base font-semibold text-slate-900">Standards</h3>
-
-          {loading ? (
-            <CardGridSkeleton count={4} />
-          ) : standards.length === 0 ? (
-            <EmptyState
-              icon={<BookOpen className="h-5 w-5" />}
-              title="No active standards available"
-              description="Ask an administrator to create standards and batches before marking attendance."
-            />
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {standards.map((std) => {
-                const stdBatches = batchesByStandard.get(std.id) ?? [];
-                const stdMarked = stdBatches.filter(
-                  (b) => b.marked_sessions_count > 0
-                ).length;
-                const target = `/staff/attendance/${std.id}`;
-
-                return (
-                  <Link
-                    key={std.id}
-                    to={target}
-                    onKeyDown={(e) => {
-                      if (e.key === " ") {
-                        e.preventDefault();
-                        navigate(target);
-                      }
-                    }}
-                    className="crm-card-lift flex min-h-[96px] items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                        <BookOpen className="h-5 w-5" aria-hidden="true" />
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="truncate text-base font-bold text-slate-900">
-                          {std.name}
-                        </h4>
-                        <p className="text-xs text-slate-500">
-                          {stdBatches.length}{" "}
-                          {stdBatches.length === 1 ? "batch" : "batches"} ·{" "}
-                          {stdMarked}/{stdBatches.length} marked today
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronRight
-                      className="h-4 w-4 shrink-0 text-slate-400"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-        </section>
-
-        {/* Today's Marked Sessions */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-semibold text-slate-900">
-              Today&apos;s Marked Sessions
+        {/* Standards + Marked Sessions Split */}
+        <section className="grid gap-8 lg:grid-cols-2 lg:gap-0">
+          <div className="min-w-0 space-y-3 lg:pr-10">
+            <h3 className="text-xl font-semibold tracking-tight text-[#2B010B]">
+              Standards
             </h3>
-            <span className="text-xs text-slate-500">
-              Tap any session to review or edit
-            </span>
+
+            {loading ? (
+              <CardGridSkeleton count={4} />
+            ) : standards.length === 0 ? (
+              <EmptyState
+                icon={<BookOpen className="h-5 w-5" />}
+                title="No active standards available"
+                description="Ask an administrator to create standards and batches before marking attendance."
+              />
+            ) : (
+              <div className="divide-y divide-[#E5DDD8] border-y border-[#E5DDD8]">
+                {standards.map((std) => {
+                  const stdBatches = batchesByStandard.get(std.id) ?? [];
+                  const stdMarked = stdBatches.filter(
+                    (b) => b.marked_sessions_count > 0
+                  ).length;
+                  const target = `/staff/attendance/${std.id}`;
+
+                  return (
+                    <Link
+                      key={std.id}
+                      to={target}
+                      onKeyDown={(e) => {
+                        if (e.key === " ") {
+                          e.preventDefault();
+                          navigate(target);
+                        }
+                      }}
+                      className="group flex min-h-[68px] items-center justify-between gap-3 py-3 transition-colors hover:bg-white/60"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFE7EA] text-[#540012]">
+                          <BookOpen className="h-5 w-5" aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0">
+                          <h4 className="truncate text-base font-semibold text-[#2B010B] group-hover:text-[#8F001A]">
+                            {std.name}
+                          </h4>
+                          <p className="text-xs tabular-nums text-[#857074]">
+                            {stdBatches.length}{" "}
+                            {stdBatches.length === 1 ? "batch" : "batches"} ·{" "}
+                            {stdMarked}/{stdBatches.length} marked today
+                          </p>
+                        </div>
+                      </div>
+                      <ChevronRight
+                        className="h-4 w-4 shrink-0 text-[#857074] transition-transform group-hover:translate-x-0.5 group-hover:text-[#8F001A]"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          {!loading && todaySessions.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">
-              <Layers className="mx-auto h-5 w-5 text-slate-400" />
-              <p className="mt-2">
-                No attendance sessions saved yet for today. Pick a standard or
-                batch above to start marking.
-              </p>
+          <div className="min-w-0 space-y-3 lg:border-l lg:border-[#E5DDD8] lg:pl-10">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-xl font-semibold tracking-tight text-[#2B010B]">
+                Today&apos;s Marked Sessions
+              </h3>
+              <span className="text-xs text-[#857074]">
+                Select a session to review or edit
+              </span>
             </div>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {todaySessions.map((sess) => (
-                <Link
-                  key={sess.id}
-                  to={`/staff/mark?standard_id=${sess.standard_id}&batch_id=${sess.batch_id}&date=${sess.session_date}&label=${encodeURIComponent(sess.label)}`}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-indigo-300"
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <ClipboardCheck className="h-4 w-4 text-emerald-600" />
-                      <span className="text-sm font-bold text-slate-900">
-                        {sess.standard_name} · {sess.batch_name}
-                      </span>
+
+            {!loading && todaySessions.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-[#E5DDD8] bg-white/60 p-6 text-center text-sm text-[#5C464A]">
+                <Layers className="mx-auto h-5 w-5 text-[#857074]" />
+                <p className="mt-2">No attendance sessions saved today.</p>
+              </div>
+            ) : (
+              <div className="divide-y divide-[#E5DDD8] border-y border-[#E5DDD8]">
+                {todaySessions.map((sess) => (
+                  <Link
+                    key={sess.id}
+                    to={`/staff/mark?standard_id=${sess.standard_id}&batch_id=${sess.batch_id}&date=${sess.session_date}&label=${encodeURIComponent(sess.label)}`}
+                    className="group flex items-center justify-between gap-3 py-3.5 transition-colors hover:bg-white/60"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <ClipboardCheck className="h-4 w-4 shrink-0 text-[#540012]" />
+                        <span className="truncate text-sm font-semibold text-[#2B010B] group-hover:text-[#8F001A]">
+                          {sess.standard_name} · {sess.batch_name}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs tabular-nums text-[#5C464A]">
+                        Session: <strong>{sess.label}</strong> ·{" "}
+                        <span className="font-semibold text-[#2B010B]">
+                          {sess.counts.present} P
+                        </span>{" "}
+                        ·{" "}
+                        <span className="font-semibold text-[#D4193C]">
+                          {sess.counts.absent} A
+                        </span>{" "}
+                        ·{" "}
+                        <span className="font-semibold text-[#8F001A]">
+                          {sess.counts.late} L
+                        </span>
+                      </p>
                     </div>
-                    <p className="mt-1 text-xs text-slate-500">
-                      Session: <strong>{sess.label}</strong> ·{" "}
-                      <span className="text-emerald-700">
-                        {sess.counts.present} P
-                      </span>{" "}
-                      ·{" "}
-                      <span className="text-rose-700">
-                        {sess.counts.absent} A
-                      </span>{" "}
-                      ·{" "}
-                      <span className="text-amber-700">
-                        {sess.counts.late} L
-                      </span>
-                    </p>
-                  </div>
-                  <span className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-indigo-700">
-                    Edit
-                  </span>
-                </Link>
-              ))}
-            </div>
-          )}
+                    <span className="shrink-0 text-xs font-semibold text-[#8F001A]">
+                      Edit
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
         </section>
       </div>
     </PortalLayout>

@@ -159,7 +159,7 @@ export function StaffDetailPage() {
     <AdminLayout
       title={staff?.full_name ?? "Staff Profile"}
       backTo="/admin/staff"
-      subtitle="View staff account details, change history, and status"
+      subtitle="Account details and history."
       breadcrumbs={[
         { label: "Dashboard", to: "/admin/dashboard" },
         { label: "Staff", to: "/admin/staff" },
@@ -198,7 +198,7 @@ export function StaffDetailPage() {
               <button
                 type="button"
                 onClick={handleOpenHistory}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
                 <History className="h-4 w-4" />
                 History
@@ -206,7 +206,7 @@ export function StaffDetailPage() {
               <button
                 type="button"
                 onClick={() => setUndoConfirmOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-sm font-medium text-amber-900 hover:bg-amber-100"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-sm font-medium text-amber-900 hover:bg-amber-100"
               >
                 <RotateCcw className="h-4 w-4" />
                 Undo last edit
@@ -214,14 +214,14 @@ export function StaffDetailPage() {
               <button
                 type="button"
                 onClick={() => setResetConfirmOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-glacier-200 bg-glacier-50 px-3.5 py-2 text-sm font-medium text-glacier-800 hover:bg-glacier-100"
               >
                 <KeyRound className="h-4 w-4" />
                 Reset Password
               </button>
               <Link
                 to={`/admin/staff/${staff.id}/edit`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
                 <Pencil className="h-4 w-4" />
                 Edit
@@ -229,7 +229,7 @@ export function StaffDetailPage() {
               <button
                 type="button"
                 onClick={() => setConfirmOpen(true)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-white ${
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-white ${
                   staff.is_active
                     ? "bg-rose-600 hover:bg-rose-700"
                     : "bg-emerald-600 hover:bg-emerald-700"
@@ -245,7 +245,7 @@ export function StaffDetailPage() {
 
       <HistoryModal
         open={historyOpen}
-        title={`${staff?.full_name ?? "Staff"} — Change History`}
+        title={`${staff?.full_name ?? "Staff"} History`}
         entries={historyEntries}
         loading={historyLoading}
         error={historyError}
@@ -257,7 +257,7 @@ export function StaffDetailPage() {
       <ConfirmDialog
         open={undoConfirmOpen}
         title="Undo Last Edit?"
-        message={`Revert ${staff?.full_name}'s last edit or status change? This will re-validate all rules and record an 'undo' entry in change history.`}
+        message={`Revert the last change for ${staff?.full_name}? This records an undo entry in history.`}
         confirmLabel="Confirm Undo"
         variant="primary"
         loading={undoBusy}
@@ -298,7 +298,7 @@ export function StaffDetailPage() {
         open={Boolean(resetCredentials)}
         accountName={staff?.full_name ?? ""}
         roleLabel="Staff"
-        title="Password Reset — Hand Over New Credentials"
+        title="Password reset"
         credentials={resetCredentials}
         onClose={() => setResetCredentials(null)}
       />

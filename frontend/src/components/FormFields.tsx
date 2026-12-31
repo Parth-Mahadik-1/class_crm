@@ -26,26 +26,26 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
       <div>
         <label
           htmlFor={id}
-          className="block text-sm font-medium text-slate-700"
+          className="block text-sm font-medium text-[#2B010B]"
         >
           {label}
-          {required && <span className="ml-0.5 text-rose-600">*</span>}
+          {required && <span className="ml-0.5 text-[#D4193C]">*</span>}
         </label>
         <input
           ref={ref}
           id={id}
           aria-invalid={Boolean(error)}
-          className={`mt-1.5 block min-h-[44px] w-full rounded-lg border bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 ${
+          className={`mt-1.5 block min-h-[44px] w-full rounded-xl border bg-white px-3.5 py-2 text-sm text-[#2B010B] placeholder-[#857074] focus:outline-none focus:ring-2 ${
             error
               ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20"
-              : "border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/20"
-          } disabled:cursor-not-allowed disabled:bg-slate-100 ${className}`}
+              : "border-[#E5DDD8] focus:border-[#8F001A] focus:ring-[#FF6B7A]/25"
+          } disabled:cursor-not-allowed disabled:bg-[#FAF8F5] ${className}`}
           {...props}
         />
         {hint && !error && (
-          <p className="mt-1 text-xs text-slate-500">{hint}</p>
+          <p className="mt-1 text-xs text-[#857074]">{hint}</p>
         )}
-        {error && <p className="mt-1 text-xs text-rose-600">{error}</p>}
+        {error && <p className="mt-1 text-xs text-rose-700">{error}</p>}
       </div>
     );
   }
@@ -82,20 +82,20 @@ export const FormSelect = forwardRef<HTMLSelectElement, FormSelectProps>(
       <div>
         <label
           htmlFor={id}
-          className="block text-sm font-medium text-slate-700"
+          className="block text-sm font-medium text-[#2B010B]"
         >
           {label}
-          {required && <span className="ml-0.5 text-rose-600">*</span>}
+          {required && <span className="ml-0.5 text-[#D4193C]">*</span>}
         </label>
         <select
           ref={ref}
           id={id}
           aria-invalid={Boolean(error)}
-          className={`mt-1.5 block min-h-[44px] w-full rounded-lg border bg-white px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 ${
+          className={`mt-1.5 block min-h-[44px] w-full rounded-xl border bg-white px-3.5 py-2 text-sm text-[#2B010B] focus:outline-none focus:ring-2 ${
             error
               ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20"
-              : "border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/20"
-          } disabled:cursor-not-allowed disabled:bg-slate-100 ${className}`}
+              : "border-[#E5DDD8] focus:border-[#8F001A] focus:ring-[#FF6B7A]/25"
+          } disabled:cursor-not-allowed disabled:bg-[#FAF8F5] ${className}`}
           {...props}
         >
           {placeholder && <option value="">{placeholder}</option>}
@@ -106,9 +106,9 @@ export const FormSelect = forwardRef<HTMLSelectElement, FormSelectProps>(
           ))}
         </select>
         {hint && !error && (
-          <p className="mt-1 text-xs text-slate-500">{hint}</p>
+          <p className="mt-1 text-xs text-[#857074]">{hint}</p>
         )}
-        {error && <p className="mt-1 text-xs text-rose-600">{error}</p>}
+        {error && <p className="mt-1 text-xs text-rose-700">{error}</p>}
       </div>
     );
   }
@@ -127,27 +127,27 @@ export const FormTextarea = forwardRef<HTMLTextAreaElement, FormTextareaProps>(
       <div>
         <label
           htmlFor={id}
-          className="block text-sm font-medium text-slate-700"
+          className="block text-sm font-medium text-[#2B010B]"
         >
           {label}
-          {required && <span className="ml-0.5 text-rose-600">*</span>}
+          {required && <span className="ml-0.5 text-[#D4193C]">*</span>}
         </label>
         <textarea
           ref={ref}
           id={id}
           rows={rows}
           aria-invalid={Boolean(error)}
-          className={`mt-1.5 block min-h-[44px] w-full rounded-lg border bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 ${
+          className={`mt-1.5 block min-h-[44px] w-full rounded-xl border bg-white px-3.5 py-2 text-sm text-[#2B010B] placeholder-[#857074] focus:outline-none focus:ring-2 ${
             error
               ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20"
-              : "border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/20"
-          } disabled:cursor-not-allowed disabled:bg-slate-100 ${className}`}
+              : "border-[#E5DDD8] focus:border-[#8F001A] focus:ring-[#FF6B7A]/25"
+          } disabled:cursor-not-allowed disabled:bg-[#FAF8F5] ${className}`}
           {...props}
         />
         {hint && !error && (
-          <p className="mt-1 text-xs text-slate-500">{hint}</p>
+          <p className="mt-1 text-xs text-[#857074]">{hint}</p>
         )}
-        {error && <p className="mt-1 text-xs text-rose-600">{error}</p>}
+        {error && <p className="mt-1 text-xs text-rose-700">{error}</p>}
       </div>
     );
   }

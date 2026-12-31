@@ -122,20 +122,20 @@ export function StudentAttendanceDayPage() {
           description="No attendance sessions were marked on this date."
         />
       ) : (
-        <div className="space-y-3">
+        <div className="crm-stagger space-y-3">
           {records.map((rec) => {
             const meta = STATUS_META[rec.status];
             const Icon = meta.icon;
             return (
               <div
                 key={rec.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+                className="crm-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4"
               >
                 <div>
-                  <p className="text-base font-bold text-slate-900">
+                  <p className="text-base font-bold text-glacier-950">
                     {rec.label}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-600">
+                  <p className="mt-0.5 text-xs text-[var(--crm-text-muted)]">
                     {rec.standard_name} · {rec.batch_name}
                   </p>
                 </div>

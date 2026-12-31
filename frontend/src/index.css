@@ -3,26 +3,55 @@
 @tailwind utilities;
 
 :root {
-  --crm-sidebar-bg: #e8ecf6;
-  --crm-sidebar-border: #d5dced;
-  --crm-sidebar-hover: #dce2f0;
-  --crm-sidebar-text: #334155;
-  --crm-sidebar-muted: #64748b;
-  --crm-sidebar-active-bg: #ffffff;
-  --crm-sidebar-active-text: #3730a3;
+  /* 6-Color Cherry Cola Palette + Warm Editorial Neutrals */
+  --cherry-950: #2b010b; /* Espresso Cherry Ink */
+  --cherry-800: #540012; /* Velvet Cherry */
+  --cherry-700: #8f001a; /* Crimson Cola */
+  --cherry-500: #d4193c; /* Bright Cherry Red */
+  --cherry-300: #ff6b7a; /* Coral Rose Glow */
+  --cherry-50: #ffe7ea;  /* Blush Mist */
 
-  --crm-content-bg: #f8fafc;
-  --crm-surface-bg: #ffffff;
-  --crm-surface-border: #e2e8f0;
+  /* Warm Editorial Neutrals + Cherry Cola Accents */
+  --canvas-warm: #faf8f5;
+  --surface-warm: #ffffff;
+  --line-warm: #e5ddd8;
 
-  --crm-text-primary: #0f172a;
-  --crm-text-secondary: #475569;
-  --crm-text-muted: #64748b;
+  --crm-sidebar-bg: #faf8f5;
+  --crm-sidebar-border: #e5ddd8;
+  --crm-sidebar-hover: rgba(255, 231, 234, 0.55);
+  --crm-sidebar-text: #2b010b;
+  --crm-sidebar-muted: #7a666a;
+  --crm-sidebar-active-bg: #540012;
+  --crm-sidebar-active-text: #ffffff;
 
-  --crm-accent: #4f46e5;
-  --crm-accent-hover: #4338ca;
-  --crm-accent-soft: #eef2ff;
-  --crm-status-online: #10b981;
+  --crm-content-bg: #faf8f5;
+  --crm-surface-bg: rgba(255, 255, 255, 0.92);
+  --crm-surface-border: #e5ddd8;
+
+  --crm-text-primary: #2b010b;
+  --crm-text-secondary: #5c464a;
+  --crm-text-muted: #857074;
+
+  --crm-accent: #8f001a;
+  --crm-accent-hover: #540012;
+  --crm-accent-soft: #ffe7ea;
+  --crm-status-online: #8f001a;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --shadow-glacier-sm:
+    0 1px 2px rgba(43, 1, 11, 0.04),
+    0 4px 14px -4px rgba(84, 0, 18, 0.07);
+  --shadow-glacier-md:
+    0 8px 20px -4px rgba(43, 1, 11, 0.08),
+    0 16px 34px -12px rgba(143, 0, 26, 0.16);
+  --shadow-glacier-lg:
+    0 16px 36px -8px rgba(43, 1, 11, 0.14),
+    0 24px 54px -16px rgba(84, 0, 18, 0.22);
+}
+
+html {
+  font-size: 16px;
 }
 
 html,
@@ -38,9 +67,63 @@ label,
 }
 
 body {
-  background-color: var(--crm-content-bg);
-  color: var(--crm-text-primary);
+  background-color: var(--canvas-warm);
+  color: var(--cherry-950);
+  font-family:
+    "Plus Jakarta Sans",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+/* Fluid typographic roles */
+.crm-display-title {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(1.375rem, 1.15rem + 0.85vw, 1.875rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.crm-page-title {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.crm-section-title {
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.crm-kpi-value {
+  font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.crm-prose {
+  max-width: 65ch;
+  line-height: 1.6;
 }
 
 /* Keep inputs, dropdowns, and textareas at >= 16px so iOS Safari does not auto-zoom on focus */
@@ -52,45 +135,109 @@ textarea {
 
 /* Visible keyboard focus ring (WCAG 2.2 AA) */
 :focus-visible {
-  outline: 2px solid var(--crm-accent);
+  outline: 2px solid var(--cherry-700);
   outline-offset: 2px;
 }
 
-/* Micro-interactions: transform, opacity, colour & shadow only (150-200ms ease-out) */
+/* Tactile transitions */
 button,
-a {
+a,
+select,
+input,
+textarea {
   transition:
-    transform 150ms ease-out,
-    background-color 150ms ease-out,
-    color 150ms ease-out,
-    border-color 150ms ease-out,
-    box-shadow 150ms ease-out,
-    opacity 150ms ease-out;
+    transform 190ms var(--ease-spring),
+    background-color 180ms ease-out,
+    color 180ms ease-out,
+    border-color 180ms ease-out,
+    box-shadow 200ms ease-out,
+    opacity 180ms ease-out;
 }
 
 button:not(:disabled):active {
-  transform: scale(0.98);
+  transform: scale(0.975);
+}
+
+/* Cherry Cola Gradient Buttons & Brand Accents */
+.glacier-btn-primary {
+  background: linear-gradient(135deg, #8f001a 0%, #540012 62%, #2b010b 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 107, 122, 0.25);
+  box-shadow: 0 8px 20px -6px rgba(84, 0, 18, 0.48);
+}
+
+.glacier-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #d4193c 0%, #8f001a 58%, #540012 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px -6px rgba(212, 25, 60, 0.45);
+}
+
+.glacier-btn-secondary {
+  background-color: #ffffff;
+  color: #2b010b;
+  border: 1px solid #e5ddd8;
+  box-shadow: 0 1px 3px rgba(43, 1, 11, 0.04);
+}
+
+.glacier-btn-secondary:hover:not(:disabled) {
+  background-color: #ffe7ea;
+  border-color: #ff6b7a;
+  color: #540012;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -6px rgba(143, 0, 26, 0.2);
+}
+
+.glacier-brand-badge {
+  background: linear-gradient(135deg, #d4193c 0%, #8f001a 48%, #2b010b 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 18px -4px rgba(143, 0, 26, 0.42);
+}
+
+.glacier-nav-active {
+  color: #540012 !important;
+  font-weight: 600;
+}
+
+.glacier-sidebar-shell {
+  background: #faf8f5;
+}
+
+.glacier-hero-card {
+  background: linear-gradient(135deg, #2b010b 0%, #540012 58%, #8f001a 100%);
+  color: #ffffff;
+  box-shadow: 0 16px 34px -12px rgba(43, 1, 11, 0.38);
+}
+
+/* Crisp Editorial Surfaces */
+.crm-surface {
+  background-color: rgba(255, 255, 255, 0.88);
+  border-color: #e5ddd8;
+  box-shadow: var(--shadow-glacier-sm);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .crm-card-lift {
+  box-shadow: var(--shadow-glacier-sm);
   transition:
-    transform 180ms ease-out,
-    box-shadow 180ms ease-out,
-    border-color 180ms ease-out,
-    background-color 180ms ease-out;
+    transform 240ms var(--ease-spring),
+    box-shadow 240ms var(--ease-spring),
+    border-color 200ms ease-out,
+    background-color 200ms ease-out;
 }
 
 .crm-card-lift:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.14);
+  transform: translateY(-2px);
+  border-color: rgba(212, 25, 60, 0.38);
+  box-shadow: var(--shadow-glacier-md);
 }
 
 .crm-card-lift:active {
-  transform: translateY(-1px) scale(0.98);
+  transform: translateY(-1px) scale(0.985);
 }
 
 .crm-nav-item .crm-nav-icon {
-  transition: transform 160ms ease-out;
+  transition: transform 200ms var(--ease-spring);
 }
 
 .crm-nav-item:hover .crm-nav-icon {
@@ -98,14 +245,464 @@ button:not(:disabled):active {
 }
 
 .crm-row-hover {
-  transition: background-color 150ms ease-out;
+  transition: background-color 160ms ease-out;
 }
 
 .crm-row-hover:hover {
-  background-color: rgba(238, 242, 255, 0.55);
+  background-color: rgba(255, 231, 234, 0.45);
 }
 
-@keyframes crmFadeIn {
+/* BBM-Style Minimal Line Input */
+.glacier-line-input {
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid rgba(43, 1, 11, 0.24);
+  background: transparent;
+  padding-left: 0;
+  padding-right: 0;
+  transition:
+    border-color 180ms ease-out,
+    box-shadow 180ms ease-out;
+}
+
+.glacier-line-input:focus {
+  border-bottom-color: #540012;
+  box-shadow: 0 1px 0 0 #8f001a;
+}
+
+.glacier-line-input:-webkit-autofill,
+.glacier-line-input:-webkit-autofill:hover,
+.glacier-line-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #2b010b;
+  transition: background-color 99999s ease-in-out 0s;
+}
+
+/* 6-Color Cherry Cola Ambient Mesh */
+.glacier-blob {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.glacier-login-bg .glacier-blob {
+  filter: blur(86px);
+}
+
+.glacier-login-blob-sky {
+  width: 58vmax;
+  height: 58vmax;
+  top: -24vmax;
+  right: -18vmax;
+  background: radial-gradient(closest-side, rgba(212, 25, 60, 0.34) 0%, rgba(143, 0, 26, 0.16) 52%, transparent 100%);
+  animation: glacierLoginSky 9s ease-in-out infinite alternate;
+}
+
+.glacier-login-blob-mint {
+  width: 48vmax;
+  height: 48vmax;
+  bottom: -18vmax;
+  left: -20vmax;
+  background: radial-gradient(closest-side, rgba(84, 0, 18, 0.22) 0%, rgba(143, 0, 26, 0.1) 54%, transparent 100%);
+  animation: glacierLoginMint 10s ease-in-out infinite alternate;
+}
+
+.glacier-login-blob-deep {
+  width: 50vmax;
+  height: 50vmax;
+  bottom: -26vmax;
+  right: -4vmax;
+  background: radial-gradient(closest-side, rgba(43, 1, 11, 0.24) 0%, rgba(143, 0, 26, 0.12) 55%, transparent 100%);
+  animation: glacierLoginDeep 11s ease-in-out infinite alternate;
+}
+
+/* Sidebar Panel Watercolor Glow (100% Cherry Cola) */
+.cherry-panel-blob-rose {
+  width: 320px;
+  height: 320px;
+  top: 6%;
+  right: -175px;
+  background: radial-gradient(closest-side, rgba(212, 25, 60, 0.18) 0%, rgba(255, 231, 234, 0.35) 48%, transparent 80%);
+}
+
+.cherry-panel-blob-leaf {
+  width: 240px;
+  height: 240px;
+  top: 46%;
+  left: -145px;
+  background: radial-gradient(closest-side, rgba(143, 0, 26, 0.13) 0%, transparent 78%);
+}
+
+.cherry-panel-blob-cola {
+  width: 320px;
+  height: 320px;
+  bottom: -145px;
+  right: -115px;
+  background: radial-gradient(closest-side, rgba(84, 0, 18, 0.2) 0%, rgba(43, 1, 11, 0.08) 55%, transparent 80%);
+}
+
+.glacier-page-blob-sky {
+  width: 50vmax;
+  height: 50vmax;
+  top: -28vmax;
+  right: -18vmax;
+  background: radial-gradient(closest-side, rgba(255, 231, 234, 0.45) 0%, rgba(212, 25, 60, 0.08) 55%, transparent 80%);
+  animation: glacierDriftA 14s ease-in-out infinite alternate;
+}
+
+.glacier-page-blob-mint {
+  width: 38vmax;
+  height: 38vmax;
+  bottom: -20vmax;
+  left: 6vmax;
+  background: radial-gradient(closest-side, rgba(84, 0, 18, 0.07) 0%, transparent 78%);
+  animation: glacierDriftB 16s ease-in-out infinite alternate;
+}
+
+.glacier-page-blob-iris {
+  width: 36vmax;
+  height: 36vmax;
+  top: 28vh;
+  left: -16vmax;
+  background: radial-gradient(closest-side, rgba(143, 0, 26, 0.07) 0%, transparent 78%);
+  animation: glacierDriftC 17s ease-in-out infinite alternate;
+}
+
+@keyframes glacierLoginSky {
+  to {
+    transform: translate(-12vmax, 9vmax) scale(1.1);
+  }
+}
+
+@keyframes glacierLoginMint {
+  to {
+    transform: translate(9vmax, -10vmax) scale(1.14);
+  }
+}
+
+@keyframes glacierLoginDeep {
+  to {
+    transform: translate(-10vmax, -6vmax) scale(1.1);
+  }
+}
+
+@keyframes glacierDriftA {
+  to {
+    transform: translate(-6vmax, 5vmax) scale(1.08);
+  }
+}
+
+@keyframes glacierDriftB {
+  to {
+    transform: translate(7vmax, -5vmax) scale(1.1);
+  }
+}
+
+@keyframes glacierDriftC {
+  to {
+    transform: translate(4vmax, -4vmax) scale(1.08);
+  }
+}
+
+/* BBM-Style Kinetic Welcome Letters */
+.glacier-welcome-letter {
+  display: inline-block;
+  transform-origin: 0 100%;
+  animation: glacierWelcomeLetter 0.8s cubic-bezier(0.2, 1.2, 0.3, 1) both;
+}
+
+@keyframes glacierWelcomeLetter {
+  0% {
+    color: #ff6b7a;
+    transform: translateY(125%) rotate(14deg);
+  }
+  55% {
+    color: #ff6b7a;
+  }
+}
+
+/* BBM Post-Login Welcome Curtain (Pure Cherry Cola Palette) */
+.bbm-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(74px);
+  will-change: transform;
+}
+
+.bbm-blob-a {
+  width: 72vmax;
+  height: 72vmax;
+  right: -28vmax;
+  top: -36vmax;
+  background: #d4193c;
+  opacity: 0.72;
+  animation: bbmDriftA 2.6s ease-in-out infinite alternate;
+}
+
+.bbm-blob-b {
+  width: 58vmax;
+  height: 58vmax;
+  left: -24vmax;
+  bottom: -36vmax;
+  background: #2b010b;
+  opacity: 0.94;
+  animation: bbmDriftB 2.2s ease-in-out infinite alternate;
+}
+
+.bbm-blob-c {
+  width: 34vmax;
+  height: 34vmax;
+  right: -6vmax;
+  bottom: -16vmax;
+  background: #8f001a;
+  opacity: 0.8;
+  animation: bbmDriftC 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes bbmDriftA {
+  to {
+    transform: translate(-15vmax, 11vmax) scale(1.14);
+  }
+}
+
+@keyframes bbmDriftB {
+  to {
+    transform: translate(16vmax, -9vmax) scale(1.18);
+  }
+}
+
+@keyframes bbmDriftC {
+  to {
+    transform: translate(-18vmax, -6vmax) scale(1.26);
+  }
+}
+
+.bbm-welcome-line {
+  animation: crmRise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.bbm-welcome-out {
+  animation: bbmWelcomeOut 0.38s 1.05s cubic-bezier(0.6, 0, 0.9, 0.4) forwards;
+}
+
+.bbm-welcome-fill-auto {
+  --x: 50%;
+  --y: 100%;
+  clip-path: circle(0 at var(--x) var(--y));
+  animation: bbmWelcomeFill 0.58s 1.05s cubic-bezier(0.5, 0, 0.4, 1) forwards;
+}
+
+@keyframes bbmWelcomeOut {
+  to {
+    opacity: 0;
+    transform: translateY(-42px);
+  }
+}
+
+@keyframes bbmWelcomeFill {
+  from {
+    clip-path: circle(0 at var(--x) var(--y));
+  }
+  to {
+    clip-path: circle(142vmax at var(--x) var(--y));
+  }
+}
+
+/* Desktop Sidebar Arrival */
+.bbm-panel-in {
+  animation: bbmPanelIn 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes bbmPanelIn {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+/* BBM Mobile Circular-Reveal Menu & Moving Colors */
+.bbm-menu-open {
+  animation: bbmMenuOpen 0.42s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.bbm-menu-close {
+  animation: bbmMenuClose 0.28s cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+
+@keyframes bbmMenuOpen {
+  from {
+    clip-path: circle(0 at calc(100% - 34px) 36px);
+  }
+  to {
+    clip-path: circle(150vmax at calc(100% - 34px) 36px);
+  }
+}
+
+@keyframes bbmMenuClose {
+  from {
+    clip-path: circle(110vmax at calc(100% - 34px) 36px);
+  }
+  to {
+    clip-path: circle(0 at calc(100% - 34px) 36px);
+  }
+}
+
+.bbm-menu-blob {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.bbm-colors-menu .bbm-menu-blob {
+  filter: none;
+}
+
+.bbm-menu-blob-rose {
+  width: 112vw;
+  height: 112vw;
+  right: -54vw;
+  top: 4vh;
+  background: radial-gradient(closest-side, rgba(212, 25, 60, 0.22) 22%, rgba(255, 231, 234, 0.45) 55%, transparent);
+  animation: bbmMenuRose 7s ease-in-out infinite alternate;
+}
+
+.bbm-menu-blob-leaf {
+  width: 82vw;
+  height: 82vw;
+  left: -44vw;
+  top: 44vh;
+  background: radial-gradient(closest-side, rgba(143, 0, 26, 0.16) 28%, transparent);
+  animation: bbmMenuLeaf 8s ease-in-out infinite alternate;
+}
+
+.bbm-menu-blob-cola {
+  width: 98vw;
+  height: 98vw;
+  right: -36vw;
+  bottom: -24vh;
+  background: radial-gradient(closest-side, rgba(84, 0, 18, 0.24) 30%, transparent);
+  animation: bbmMenuCola 6s ease-in-out infinite alternate;
+}
+
+.bbm-colors-page .bbm-menu-blob-rose {
+  opacity: 0.55;
+}
+
+.bbm-colors-page .bbm-menu-blob-leaf {
+  opacity: 0.35;
+}
+
+.bbm-colors-page .bbm-menu-blob-cola {
+  opacity: 0.3;
+}
+
+@keyframes bbmMenuRose {
+  to {
+    transform: translate(-6vw, 24vh) scale(1.08);
+  }
+}
+
+@keyframes bbmMenuLeaf {
+  to {
+    transform: translate(5vw, -24vh) scale(1.08);
+  }
+}
+
+@keyframes bbmMenuCola {
+  to {
+    transform: translate(-36vw, -12vh) scale(1.08);
+  }
+}
+
+.bbm-menu-row::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: rgba(84, 0, 18, 0.26);
+  transform-origin: left;
+  animation: bbmMenuLine 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.04s + var(--i, 0) * 0.018s);
+}
+
+.bbm-menu-word {
+  animation: bbmMenuWord 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.05s + var(--i, 0) * 0.018s);
+}
+
+.bbm-menu-x {
+  animation: bbmMenuX 0.35s 0.05s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.bbm-menu-foot {
+  animation: crmRise 0.35s 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes bbmMenuLine {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes bbmMenuWord {
+  from {
+    transform: translateY(110%) rotate(3deg);
+  }
+}
+
+@keyframes bbmMenuX {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg);
+  }
+}
+
+/* Choreographed entrance animations */
+@keyframes crmRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes crmPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes crmDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes crmDrawerSlide {
+  from {
+    opacity: 0.4;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes crmBackdropFade {
   from {
     opacity: 0;
   }
@@ -114,12 +711,61 @@ button:not(:disabled):active {
   }
 }
 
+@keyframes crmPulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(47, 107, 30, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(47, 107, 30, 0);
+  }
+}
+
 .crm-page-enter {
-  animation: crmFadeIn 180ms ease-out;
+  animation: crmRise 420ms var(--ease-spring) both;
 }
 
 .crm-panel-enter {
-  animation: crmFadeIn 160ms ease-out;
+  animation: crmPop 260ms var(--ease-out-expo) both;
+}
+
+.crm-drop-enter {
+  animation: crmDrop 220ms var(--ease-out-expo) both;
+}
+
+.crm-drawer-enter {
+  animation: crmDrawerSlide 280ms var(--ease-out-expo) both;
+}
+
+.crm-backdrop-enter {
+  animation: crmBackdropFade 220ms ease-out both;
+}
+
+.crm-pulse-ring {
+  animation: crmPulseRing 1.8s ease-out infinite;
+}
+
+/* Staggered list / grid children */
+.crm-stagger > * {
+  animation: crmRise 440ms var(--ease-spring) both;
+}
+
+.crm-stagger > *:nth-child(1) {
+  animation-delay: 20ms;
+}
+.crm-stagger > *:nth-child(2) {
+  animation-delay: 75ms;
+}
+.crm-stagger > *:nth-child(3) {
+  animation-delay: 130ms;
+}
+.crm-stagger > *:nth-child(4) {
+  animation-delay: 185ms;
+}
+.crm-stagger > *:nth-child(5) {
+  animation-delay: 240ms;
+}
+.crm-stagger > *:nth-child(n + 6) {
+  animation-delay: 295ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -128,13 +774,22 @@ button:not(:disabled):active {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
 
   button:not(:disabled):active,
   .crm-card-lift:hover,
   .crm-card-lift:active,
-  .crm-nav-item:hover .crm-nav-icon {
+  .crm-nav-item:hover .crm-nav-icon,
+  .glacier-blob,
+  .bbm-blob,
+  .bbm-menu-blob {
     transform: none !important;
+  }
+
+  .bbm-welcome-fill-auto {
+    clip-path: circle(142vmax at 50% 100%);
+    animation: none !important;
   }
 }

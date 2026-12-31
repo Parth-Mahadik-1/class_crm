@@ -457,18 +457,18 @@ export function BatchesPage() {
   return (
     <AdminLayout
       title="Batches"
-      subtitle="Create, edit, filter, and manage batches grouped under each standard."
+      subtitle="Batches grouped by standard."
       breadcrumbs={[
         { label: "Dashboard", to: "/admin/dashboard" },
         { label: "Batches" },
       ]}
     >
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-1">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="crm-surface min-w-0 rounded-2xl border p-4 sm:p-5 lg:col-span-1">
+          <h2 className="crm-section-title text-glacier-950">
             Add New Batch
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[var(--crm-text-muted)]">
             Batch names must be unique within the same standard.
           </p>
 
@@ -511,7 +511,7 @@ export function BatchesPage() {
               <label className="flex items-center gap-2 text-sm text-slate-700">
                 <input
                   type="checkbox"
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  className="h-4 w-4 rounded border-glacier-200 text-glacier-600 focus:ring-glacier-400"
                   {...register("is_active")}
                 />
                 <span>Active batch</span>
@@ -520,7 +520,7 @@ export function BatchesPage() {
               <button
                 type="submit"
                 disabled={isSubmitting || standards.length === 0}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="glacier-btn-primary inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Plus className="h-4 w-4" />
                 {isSubmitting ? "Creating..." : "Create Batch"}
@@ -530,7 +530,7 @@ export function BatchesPage() {
         </section>
 
         <section className="min-w-0 space-y-4 lg:col-span-2">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="crm-surface rounded-2xl border p-4">
             <div className="max-w-xs">
               <FormSelect
                 id="filter-standard"
@@ -561,21 +561,90 @@ export function BatchesPage() {
             emptyTitle="No batches found"
             emptyDescription={
               selectedStandardFilter
-                ? "No batches exist under the selected standard yet."
-                : "Create your first batch using the form on the left."
+                ? "No batches exist under this standard yet."
+                : "Create your first batch using the form."
             }
+            renderMobileCard={(row) => {
+              const unused = row.students_count === 0;
+              return (
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-base font-semibold text-slate-900">
+                        {row.name}
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-600">
+                        {row.standard_name ?? "—"} ·{" "}
+                        <span className="tabular-nums">
+                          {row.students_count} {row.students_count === 1 ? "student" : "students"}
+                        </span>
+                      </p>
+                    </div>
+                    <StatusBadge active={row.is_active} />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5">
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(row)}
+                      aria-label={`Edit ${row.name}`}
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openHistory(row)}
+                      aria-label={`History for ${row.name}`}
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-200 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      <History className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setUndoTarget(row)}
+                      aria-label={`Undo last edit for ${row.name}`}
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-amber-200 px-2.5 text-xs font-medium text-amber-700 hover:bg-amber-50"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStatusTarget(row)}
+                      aria-label={row.is_active ? `Deactivate ${row.name}` : `Reactivate ${row.name}`}
+                      className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border px-2.5 text-xs font-medium ${
+                        row.is_active
+                          ? "border-rose-200 text-rose-600 hover:bg-rose-50"
+                          : "border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+                      }`}
+                    >
+                      <Power className="h-3.5 w-3.5" />
+                    </button>
+                    {unused && (
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(row)}
+                        aria-label={`Delete ${row.name}`}
+                        className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-rose-200 px-2.5 text-xs font-medium text-rose-600 hover:bg-rose-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            }}
           />
         </section>
       </div>
 
       {editingBatch && (
         <div
-          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-3 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="edit-batch-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+          <div className="crm-panel-enter w-full max-w-md rounded-2xl border border-slate-200 bg-white p-4 shadow-xl sm:p-6">
             <div className="flex items-center justify-between">
               <h2
                 id="edit-batch-title"
@@ -587,7 +656,7 @@ export function BatchesPage() {
                 type="button"
                 onClick={() => setEditingBatch(null)}
                 aria-label="Close edit batch"
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -618,10 +687,10 @@ export function BatchesPage() {
                 error={editForm.formState.errors.name?.message}
                 {...editForm.register("name")}
               />
-              <label className="flex items-center gap-2 text-sm text-slate-700">
+              <label className="flex min-h-[44px] items-center gap-2 text-sm text-slate-700">
                 <input
                   type="checkbox"
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  className="h-4 w-4 rounded border-glacier-200 text-glacier-600 focus:ring-glacier-400"
                   {...editForm.register("is_active")}
                 />
                 <span>Active batch (offered for new students)</span>
@@ -630,13 +699,13 @@ export function BatchesPage() {
                 <button
                   type="button"
                   onClick={() => setEditingBatch(null)}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="min-h-[44px] rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                  className="glacier-btn-primary min-h-[44px] rounded-xl px-4 py-2 text-sm font-semibold"
                 >
                   Review Changes
                 </button>
@@ -657,7 +726,7 @@ export function BatchesPage() {
 
       <HistoryModal
         open={Boolean(historyTarget)}
-        title={`${historyTarget?.name ?? "Batch"} — Change History`}
+        title={`${historyTarget?.name ?? "Batch"} History`}
         entries={historyEntries}
         loading={historyLoading}
         error={historyError}

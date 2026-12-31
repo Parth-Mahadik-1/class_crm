@@ -1,0 +1,30 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#540012" />
+      <stop offset="100%" stop-color="#2B010B" />
+    </linearGradient>
+    <linearGradient id="desk" x1="16" y1="17" x2="48" y2="47" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#FFE7EA" />
+    </linearGradient>
+    <linearGradient id="tick" x1="27" y1="36" x2="48" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D4193C" />
+      <stop offset="100%" stop-color="#FF6B7A" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)" />
+  <g transform="translate(8 8)">
+    <path
+      d="M32.5 9H17.5C11.7 9 8 12.9 8 18.6V29.4C8 35.1 11.7 39 17.5 39H39.5C40.05 39 40.5 38.55 40.5 38V34.5C40.5 33.95 40.05 33.5 39.5 33.5H17.8C14.9 33.5 13.5 31.8 13.5 29V19C13.5 16.2 14.9 14.5 17.8 14.5H29.8L32.5 9Z"
+      fill="url(#desk)"
+    />
+    <path
+      d="M19.5 22.5L25.4 28.4L39.6 13.6"
+      stroke="url(#tick)"
+      stroke-width="5.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
+</svg>

@@ -23,8 +23,8 @@ export function PersonalInfoSection<T extends FieldValues>({
   emailRequired = false,
 }: PersonalInfoFieldsProps<T>) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h2 className="text-base font-semibold text-slate-900">
+    <section className="crm-surface rounded-2xl border p-4 sm:p-5">
+      <h2 className="crm-section-title text-glacier-950">
         Personal Information
       </h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -116,8 +116,8 @@ export function LoginSettingsSection<T extends FieldValues>({
   generatePassword,
 }: LoginSettingsSectionProps<T>) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h2 className="text-base font-semibold text-slate-900">
+    <section className="crm-surface rounded-2xl border p-4 sm:p-5">
+      <h2 className="crm-section-title text-glacier-950">
         Login & Account Settings
       </h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -131,28 +131,28 @@ export function LoginSettingsSection<T extends FieldValues>({
           {...register("login_id" as Path<T>)}
         />
 
-        <div className="flex flex-col justify-center rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
-          <span className="text-xs font-medium text-slate-500">Role</span>
-          <span className="mt-0.5 text-sm font-semibold text-slate-900">
-            {roleLabel} (fixed)
+        <div className="flex flex-col justify-center rounded-xl border border-glacier-100 bg-glacier-50/55 px-3.5 py-2.5">
+          <span className="text-xs font-medium text-[var(--crm-text-muted)]">Role</span>
+          <span className="mt-0.5 text-sm font-semibold text-glacier-950">
+            {roleLabel}
           </span>
         </div>
 
         {!isEdit ? (
           <div className="space-y-4 sm:col-span-2">
-            <label className="flex items-center gap-2.5 text-sm font-medium text-slate-800">
+            <label className="flex min-h-[44px] items-center gap-2.5 text-sm font-medium text-glacier-950">
               <input
                 type="checkbox"
-                className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                className="h-4 w-4 rounded border-glacier-200 text-glacier-600 focus:ring-glacier-400"
                 {...register("generate_password" as Path<T>)}
               />
               <span>
-                Auto-generate secure temporary password (recommended)
+                Generate temporary password
               </span>
             </label>
 
             {!generatePassword && (
-              <div className="grid gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2">
+              <div className="grid gap-4 rounded-xl border border-glacier-100 bg-glacier-50/55 p-4 sm:grid-cols-2">
                 <FormInput
                   id="password"
                   label="Temporary Password"
@@ -174,17 +174,16 @@ export function LoginSettingsSection<T extends FieldValues>({
             )}
           </div>
         ) : (
-          <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600 sm:col-span-2">
-            Editing profile details does not create a new account or modify the
-            existing password.
+          <div className="rounded-xl border border-glacier-100 bg-glacier-50/55 px-3.5 py-2.5 text-xs text-[var(--crm-text-secondary)] sm:col-span-2">
+            Saving edits keeps the existing password unchanged.
           </div>
         )}
 
         <div className="sm:col-span-2">
-          <label className="flex items-center gap-2.5 text-sm font-medium text-slate-800">
+          <label className="flex min-h-[44px] items-center gap-2.5 text-sm font-medium text-glacier-950">
             <input
               type="checkbox"
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              className="h-4 w-4 rounded border-glacier-200 text-glacier-600 focus:ring-glacier-400"
               {...register("is_active" as Path<T>)}
             />
             <span>Active account (can sign in)</span>

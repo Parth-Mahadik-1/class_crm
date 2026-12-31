@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { CardGridSkeleton } from "../../components";
 import { isValidIsoDate } from "../../components/NotFoundCard";
+import { useAuth } from "../../hooks/useAuth";
 import { PortalLayout } from "../../layouts/PortalLayout";
 import {
   fetchStudentAttendance,
@@ -45,22 +46,22 @@ const STATUS_META: Record<
   present: {
     letter: "P",
     label: "Present",
-    pillClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
-    dayClass: "border-emerald-200 bg-emerald-50",
+    pillClass: "bg-[#2B010B] text-white border-[#2B010B]",
+    dayClass: "border-[#E5DDD8] bg-white",
     icon: Check,
   },
   absent: {
     letter: "A",
     label: "Absent",
-    pillClass: "bg-rose-100 text-rose-800 border-rose-200",
-    dayClass: "border-rose-200 bg-rose-50",
+    pillClass: "bg-[#D4193C] text-white border-[#D4193C]",
+    dayClass: "border-[#FF6B7A]/60 bg-[#FFE7EA]/75",
     icon: X,
   },
   late: {
     letter: "L",
     label: "Late",
-    pillClass: "bg-amber-100 text-amber-800 border-amber-200",
-    dayClass: "border-amber-200 bg-amber-50",
+    pillClass: "bg-[#FFE7EA] text-[#8F001A] border-[#FF6B7A]/50",
+    dayClass: "border-[#E5DDD8] bg-[#FAF8F5]",
     icon: Clock,
   },
 };
@@ -72,9 +73,40 @@ export function StudentDashboardPage({
 }: {
   mode?: "dashboard" | "attendance";
 } = {}) {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const todayIso = useMemo(() => formatLocalIso(new Date()), []);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setNow(new Date()), 30_000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  const timeFormatted = useMemo(
+    () =>
+      now
+        .toLocaleTimeString(undefined, {
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        })
+        .toLowerCase(),
+    [now]
+  );
+
+  const dateFormatted = useMemo(
+    () =>
+      now.toLocaleDateString("en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      }),
+    [now]
+  );
+
+  const displayName = user?.full_name || user?.login_id || "Student";
 
   const period: "month" | "week" =
     searchParams.get("period") === "week" ? "week" : "month";
@@ -225,67 +257,97 @@ export function StudentDashboardPage({
           : []
       }
     >
-      <div className="space-y-6">
-        {/* Summary Cards */}
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+      <div className="space-y-8">
+        {mode === "dashboard" && (
+          <section className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+            <div className="min-w-0">
+              <h1 className="text-[36px] font-semibold leading-[1.04] tracking-[-0.04em] text-[#2B010B] sm:text-[48px] lg:text-[52px]">
+                <span className="block text-[#857074]">Hi {displayName},</span>
+                <span>
+                  {data ? `${data.summary.attendance_percentage}% attendance.` : "your attendance."}
+                </span>
+              </h1>
+              <div className="mt-3.5 flex flex-wrap items-center gap-2 text-sm text-[#5C464A]">
+                <span className="h-2 w-2 rounded-full bg-[#D4193C]" aria-hidden="true" />
+                <span className="tabular-nums">
+                  {data
+                    ? `${data.summary.present} present · ${data.summary.absent} absent · ${data.summary.late} late`
+                    : "Loading attendance summary"}
+                </span>
+              </div>
+            </div>
+
+            <div className="shrink-0 lg:text-right">
+              <p className="text-[44px] font-semibold leading-none tracking-[-0.045em] tabular-nums text-[#2B010B] sm:text-[56px] lg:text-[64px]">
+                {timeFormatted}
+              </p>
+              <p className="mt-2 text-sm font-medium text-[#5C464A]">
+                {dateFormatted}
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* Summary Strip */}
+        <section className="crm-stagger grid grid-cols-2 border-y border-[#E5DDD8] sm:grid-cols-4 sm:divide-x sm:divide-[#E5DDD8]">
+          <div className="border-b border-r border-[#E5DDD8] p-4 sm:border-b-0 sm:border-r-0 sm:px-6 sm:py-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#857074]">
               Attendance %
             </p>
-            <p className="mt-2 text-2xl font-bold text-indigo-700 sm:text-3xl">
+            <p className="crm-kpi-value mt-2 text-[#540012]">
               {data ? `${data.summary.attendance_percentage}%` : "—"}
             </p>
-            <p className="mt-1 text-[11px] text-slate-500">
+            <p className="mt-1 text-[11px] text-[#857074]">
               Late counts as attended
             </p>
           </div>
 
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+          <div className="border-b border-[#E5DDD8] p-4 sm:border-b-0 sm:px-6 sm:py-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#2B010B]">
               Present
             </p>
-            <p className="mt-2 text-2xl font-bold text-emerald-900 sm:text-3xl">
+            <p className="crm-kpi-value mt-2 text-[#2B010B]">
               {data ? data.summary.present : "—"}
             </p>
-            <p className="mt-1 text-[11px] text-emerald-700">Letter: P</p>
+            <p className="mt-1 text-[11px] text-[#5C464A]">Code: P</p>
           </div>
 
-          <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-rose-700">
+          <div className="border-r border-[#E5DDD8] p-4 sm:border-r-0 sm:px-6 sm:py-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#8F001A]">
               Absent
             </p>
-            <p className="mt-2 text-2xl font-bold text-rose-900 sm:text-3xl">
+            <p className="crm-kpi-value mt-2 text-[#8F001A]">
               {data ? data.summary.absent : "—"}
             </p>
-            <p className="mt-1 text-[11px] text-rose-700">Letter: A</p>
+            <p className="mt-1 text-[11px] text-[#5C464A]">Code: A</p>
           </div>
 
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 shadow-sm">
+          <div className="p-4 sm:px-6 sm:py-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-amber-800">
               Late
             </p>
-            <p className="mt-2 text-2xl font-bold text-amber-900 sm:text-3xl">
+            <p className="crm-kpi-value mt-2 text-amber-900">
               {data ? data.summary.late : "—"}
             </p>
-            <p className="mt-1 text-[11px] text-amber-800">Letter: L</p>
+            <p className="mt-1 text-[11px] text-[#5C464A]">Code: L</p>
           </div>
         </section>
 
         {/* Controls Bar */}
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex items-center gap-2">
+        <section className="crm-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3 sm:p-4">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => stepPeriod(-1)}
               aria-label={`Previous ${period}`}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-2.5 text-slate-700 hover:bg-slate-50"
+              className="glacier-btn-secondary inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl px-2.5"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={jumpToToday}
-              className="inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="glacier-btn-secondary inline-flex min-h-[44px] shrink-0 items-center rounded-xl px-3 text-xs font-semibold"
             >
               Today
             </button>
@@ -293,11 +355,11 @@ export function StudentDashboardPage({
               type="button"
               onClick={() => stepPeriod(1)}
               aria-label={`Next ${period}`}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-2.5 text-slate-700 hover:bg-slate-50"
+              className="glacier-btn-secondary inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl px-2.5"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
-            <h2 className="ml-1 text-sm font-bold text-slate-900 sm:text-base">
+            <h2 className="ml-1 truncate text-sm font-bold text-[#2B010B] sm:text-base">
               {rangeHeading}
             </h2>
           </div>
@@ -306,15 +368,15 @@ export function StudentDashboardPage({
             <div
               role="group"
               aria-label="View mode"
-              className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1"
+              className="inline-flex rounded-xl border border-[#E5DDD8] bg-[#FAF8F5] p-1"
             >
               <button
                 type="button"
                 onClick={() => updateParams("month", anchorDate)}
                 className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs font-semibold ${
                   period === "month"
-                    ? "bg-white text-indigo-700 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-[#540012] text-white shadow-sm"
+                    : "text-[#5C464A] hover:text-[#2B010B]"
                 }`}
               >
                 Month
@@ -324,8 +386,8 @@ export function StudentDashboardPage({
                 onClick={() => updateParams("week", anchorDate)}
                 className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs font-semibold ${
                   period === "week"
-                    ? "bg-white text-indigo-700 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-[#540012] text-white shadow-sm"
+                    : "text-[#5C464A] hover:text-[#2B010B]"
                 }`}
               >
                 Week
@@ -336,7 +398,7 @@ export function StudentDashboardPage({
               type="button"
               onClick={() => void loadAttendance()}
               aria-label="Refresh attendance"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="glacier-btn-secondary inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-xs font-semibold"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Refresh
@@ -357,8 +419,8 @@ export function StudentDashboardPage({
         {loading ? (
           <CardGridSkeleton count={6} />
         ) : period === "month" ? (
-          <section className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
-            <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500 sm:gap-2 sm:text-xs">
+          <section className="crm-surface rounded-2xl border p-3 sm:p-5">
+            <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-[var(--crm-text-muted)] sm:gap-2 sm:text-xs">
               {WEEKDAYS.map((wd) => (
                 <div key={wd} className="py-1.5">
                   {wd}
@@ -366,30 +428,30 @@ export function StudentDashboardPage({
               ))}
             </div>
 
-            <div className="mt-1 grid grid-cols-7 gap-1.5 sm:gap-2">
+            <div className="mt-1 grid grid-cols-7 gap-1 sm:gap-2">
               {monthCells.map((cell, idx) => {
                 if (!cell) {
-                  return <div key={`blank-${idx}`} className="min-h-[60px] sm:min-h-[76px]" />;
+                  return <div key={`blank-${idx}`} className="min-h-[54px] sm:min-h-[82px]" />;
                 }
                 const dayRecs = recordsByDay.get(cell.iso) ?? [];
                 const isToday = todayIso === cell.iso;
                 const primaryStatus = dayRecs[0]?.status;
                 const dayStyle = primaryStatus
                   ? STATUS_META[primaryStatus].dayClass
-                  : "border-slate-200 bg-white";
+                  : "border-[#E5DDD8] bg-white/85";
 
                 return (
                   <button
                     key={cell.iso}
                     type="button"
                     onClick={() => openDayScreen(cell.iso)}
-                    className={`flex min-h-[64px] flex-col items-start justify-between rounded-xl border p-1.5 text-left transition hover:border-indigo-300 sm:min-h-[82px] sm:p-2 ${dayStyle}`}
+                    className={`flex min-h-[54px] min-w-0 flex-col items-start justify-between overflow-hidden rounded-xl border p-1 text-left transition hover:border-[#8F001A] sm:min-h-[82px] sm:p-2 ${dayStyle}`}
                   >
                     <span
-                      className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold sm:h-6 sm:w-6 sm:text-xs ${
+                      className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums sm:h-6 sm:w-6 sm:text-xs ${
                         isToday
-                          ? "bg-indigo-600 text-white"
-                          : "text-slate-700"
+                          ? "bg-[#540012] text-white"
+                          : "text-[#2B010B]"
                       }`}
                     >
                       {cell.dayNum}
@@ -417,7 +479,7 @@ export function StudentDashboardPage({
             </div>
           </section>
         ) : (
-          <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
+          <section className="crm-stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
             {weekDays.map((wd) => {
               const dayRecs = recordsByDay.get(wd.iso) ?? [];
               const isToday = todayIso === wd.iso;
@@ -426,17 +488,17 @@ export function StudentDashboardPage({
                   key={wd.iso}
                   type="button"
                   onClick={() => openDayScreen(wd.iso)}
-                  className="crm-card-lift flex min-h-[120px] flex-col rounded-2xl border border-slate-200 bg-white p-3.5 text-left shadow-sm hover:border-indigo-300"
+                  className="crm-card-lift crm-surface flex min-h-[120px] flex-col rounded-2xl border p-3.5 text-left"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold uppercase text-slate-500">
+                    <span className="text-xs font-bold uppercase text-[var(--crm-text-muted)]">
                       {wd.weekday}
                     </span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                         isToday
-                          ? "bg-indigo-600 text-white"
-                          : "bg-slate-100 text-slate-700"
+                          ? "bg-[#540012] text-white"
+                          : "bg-[#FFE7EA] text-[#540012]"
                       }`}
                     >
                       {wd.dayLabel}

@@ -190,7 +190,7 @@ export function DateOfBirthPicker({
 
   return (
     <div ref={containerRef} className="relative">
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700">
+      <label htmlFor={id} className="block text-sm font-medium text-glacier-950">
         {label}
       </label>
 
@@ -205,17 +205,17 @@ export function DateOfBirthPicker({
             onChange={(e) => handleTextChange(e.target.value)}
             onBlur={handleBlur}
             aria-invalid={Boolean(displayedError)}
-            className={`block w-full rounded-lg border bg-white py-2 pl-3.5 pr-9 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 ${
+            className={`block min-h-[44px] w-full rounded-xl border bg-white py-2 pl-3.5 pr-11 text-sm text-glacier-950 placeholder-slate-400 focus:outline-none focus:ring-2 ${
               displayedError
                 ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20"
-                : "border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/20"
+                : "border-glacier-200 focus:border-glacier-600 focus:ring-glacier-400/30"
             }`}
           />
           <button
             type="button"
             onClick={() => setOpen((prev) => !prev)}
             aria-label="Open date picker"
-            className="absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-500 hover:text-indigo-600"
+            className="absolute inset-y-0 right-0 flex min-h-[44px] min-w-[44px] items-center justify-center text-[var(--crm-text-muted)] hover:text-glacier-600"
           >
             <Calendar className="h-4 w-4" />
           </button>
@@ -226,7 +226,7 @@ export function DateOfBirthPicker({
             type="button"
             onClick={handleClear}
             aria-label="Clear date of birth"
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-glacier-200 bg-white px-3 py-2 text-xs font-medium text-[var(--crm-text-secondary)] hover:bg-glacier-50"
           >
             <X className="h-3.5 w-3.5" />
             Clear
@@ -235,7 +235,7 @@ export function DateOfBirthPicker({
       </div>
 
       {!displayedError && (
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-[var(--crm-text-muted)]">
           Format: DD-MM-YYYY (1950 to today)
         </p>
       )}
@@ -244,7 +244,7 @@ export function DateOfBirthPicker({
       )}
 
       {open && (
-        <div className="absolute left-0 z-30 mt-2 max-w-[calc(100vw-2rem)] overflow-x-auto rounded-xl border border-slate-200 bg-white p-2.5 shadow-xl sm:p-3">
+        <div className="crm-drop-enter absolute left-0 right-0 z-30 mt-2 w-max max-w-[calc(100vw-2rem)] overflow-x-auto rounded-2xl border border-glacier-200 bg-white/95 p-2.5 shadow-[var(--shadow-glacier-lg)] backdrop-blur-xl sm:right-auto sm:p-3">
           <DayPicker
             mode="single"
             selected={selectedDate}

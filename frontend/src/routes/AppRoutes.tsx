@@ -96,8 +96,8 @@ function RootRedirect() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-glacier-50">
+        <div className="h-5 w-5 animate-spin rounded-full border-2 border-glacier-600 border-t-transparent" />
       </div>
     );
   }

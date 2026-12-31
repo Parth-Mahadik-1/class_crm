@@ -108,11 +108,11 @@ export function NotificationBell() {
             : "Notifications"
         }
         aria-expanded={open}
-        className="relative inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--crm-surface-border)] bg-[var(--crm-surface-bg)] text-[var(--crm-text-secondary)] shadow-sm transition-colors hover:bg-slate-50 hover:text-[var(--crm-text-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--crm-accent)]"
+        className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#E5DDD8] bg-white/85 text-[#2B010B] shadow-sm transition-colors hover:bg-[#FFE7EA] hover:text-[#540012] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8F001A]"
       >
         <Bell className="h-4 w-4" aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute right-0.5 top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-[var(--crm-accent)] px-1 text-[10px] font-bold text-white shadow-sm">
+          <span className="absolute right-0.5 top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-[#8F001A] px-1 text-[10px] font-bold tabular-nums text-white shadow-sm">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
@@ -122,15 +122,15 @@ export function NotificationBell() {
         <div
           role="dialog"
           aria-label="Notifications panel"
-          className="crm-panel-enter fixed left-4 right-4 top-16 z-50 rounded-xl border border-[var(--crm-surface-border)] bg-[var(--crm-surface-bg)] shadow-xl sm:absolute sm:left-auto sm:right-0 sm:top-12 sm:w-96"
+          className="crm-drop-enter fixed left-4 right-4 top-16 z-50 rounded-3xl border border-[#E5DDD8] bg-white/95 shadow-[var(--shadow-glacier-lg)] backdrop-blur-xl sm:absolute sm:left-auto sm:right-0 sm:top-12 sm:w-96"
         >
-          <div className="flex items-center justify-between border-b border-[var(--crm-surface-border)] px-4 py-3">
+          <div className="flex items-center justify-between border-b border-[#E5DDD8] px-4 py-3">
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-[var(--crm-text-primary)]">
+              <h2 className="text-sm font-semibold text-[#2B010B]">
                 Notifications
               </h2>
               {unreadCount > 0 && (
-                <span className="rounded-full bg-[var(--crm-accent-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--crm-accent)]">
+                <span className="rounded-full bg-[#FFE7EA] px-2 py-0.5 text-xs font-semibold tabular-nums text-[#8F001A]">
                   {unreadCount} new
                 </span>
               )}
@@ -140,7 +140,7 @@ export function NotificationBell() {
                 type="button"
                 disabled={busy}
                 onClick={handleMarkAllRead}
-                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[var(--crm-accent)] hover:bg-[var(--crm-accent-soft)] disabled:opacity-50"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-[#8F001A] hover:bg-[#FFE7EA] disabled:opacity-50"
               >
                 <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 Mark all as read
@@ -148,7 +148,7 @@ export function NotificationBell() {
             )}
           </div>
 
-          <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+          <div className="max-h-[70vh] divide-y divide-slate-100 overflow-y-auto sm:max-h-80">
             {loading && items.length === 0 ? (
               <div className="px-4 py-8 text-center text-xs text-[var(--crm-text-muted)]">
                 Loading notifications...
@@ -178,8 +178,8 @@ export function NotificationBell() {
                     key={item.id}
                     type="button"
                     onClick={() => void handleMarkOneRead(item)}
-                    className={`w-full px-4 py-3 text-left transition-colors hover:bg-slate-50 ${
-                      isUnread ? "bg-indigo-50/40" : "bg-white"
+                    className={`w-full px-4 py-3 text-left transition-colors hover:bg-glacier-50/70 ${
+                      isUnread ? "bg-glacier-50/50" : "bg-transparent"
                     }`}
                   >
                     <div className="flex items-start gap-2.5">

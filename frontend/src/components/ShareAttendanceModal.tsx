@@ -173,22 +173,22 @@ export function ShareAttendanceModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 sm:p-4"
+      className="crm-backdrop-enter fixed inset-0 z-50 flex items-end justify-center bg-[#2B010B]/45 backdrop-blur-[3px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="share-attendance-title"
     >
-      <div className="crm-panel-enter max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-xl sm:p-6">
+      <div className="crm-panel-enter max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-[#E5DDD8] bg-white p-5 shadow-[var(--shadow-glacier-lg)] sm:rounded-3xl sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2
               id="share-attendance-title"
-              className="text-base font-bold text-slate-900 sm:text-lg"
+              className="text-base font-bold text-[#2B010B] sm:text-lg"
             >
               Share Attendance Summary
             </h2>
-            <p className="mt-0.5 text-xs text-slate-600">
-              Uses saved attendance only (names only, no IDs or phone numbers).
+            <p className="mt-0.5 text-xs text-[#5C464A]">
+              Includes student names from saved attendance only.
             </p>
           </div>
           <button
@@ -196,7 +196,7 @@ export function ShareAttendanceModal({
             disabled={sharing}
             onClick={onClose}
             aria-label="Close share dialog"
-            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#857074] hover:bg-[#FFE7EA] hover:text-[#2B010B]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -212,7 +212,7 @@ export function ShareAttendanceModal({
           <div className="mt-4">
             <label
               htmlFor="share-batch-select"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-600"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#5C464A]"
             >
               Saved Batch
             </label>
@@ -220,7 +220,7 @@ export function ShareAttendanceModal({
               id="share-batch-select"
               value={activeBatch.id}
               onChange={(e) => setSelectedBatchId(e.target.value)}
-              className="mt-1.5 block min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="mt-1.5 block min-h-[44px] w-full rounded-xl border border-[#E5DDD8] bg-white px-3 py-2 text-sm font-medium text-[#2B010B] focus:border-[#8F001A] focus:outline-none focus:ring-2 focus:ring-[#FF6B7A]/25"
             >
               {savedBatches.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -232,7 +232,7 @@ export function ShareAttendanceModal({
         )}
 
         <div className="mt-4">
-          <span className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+          <span className="block text-xs font-semibold uppercase tracking-wider text-[#5C464A]">
             Include Students
           </span>
           <div
@@ -249,10 +249,10 @@ export function ShareAttendanceModal({
                   role="radio"
                   aria-checked={selected}
                   onClick={() => setCategory(tab.value)}
-                  className={`inline-flex min-h-[44px] items-center justify-center rounded-xl border px-2.5 py-2 text-xs font-semibold transition sm:text-sm ${
+                  className={`inline-flex min-h-[44px] items-center justify-center rounded-full border px-2.5 py-2 text-xs font-semibold transition sm:text-sm ${
                     selected
-                      ? "border-indigo-600 bg-indigo-600 text-white shadow-sm"
-                      : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                      ? "border-[#540012] bg-[#540012] text-white shadow-sm"
+                      : "border-[#E5DDD8] bg-white text-[#2B010B] hover:bg-[#FFE7EA]"
                   }`}
                 >
                   {tab.label} ({countsByStatus[tab.value]})
@@ -263,16 +263,16 @@ export function ShareAttendanceModal({
         </div>
 
         <div className="mt-4">
-          <span className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+          <span className="block text-xs font-semibold uppercase tracking-wider text-[#5C464A]">
             Message Preview
           </span>
-          <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+          <div className="mt-2 rounded-2xl border border-[#E5DDD8] bg-[#FAF8F5] p-3.5">
             {isEmpty ? (
-              <p className="py-4 text-center text-sm font-medium text-slate-600">
+              <p className="py-4 text-center text-sm font-medium text-[#5C464A]">
                 No students to share
               </p>
             ) : (
-              <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-slate-800">
+              <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-[#2B010B]">
                 {previewMessage}
               </pre>
             )}
@@ -293,7 +293,7 @@ export function ShareAttendanceModal({
             type="button"
             disabled={sharing}
             onClick={onClose}
-            className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:px-4 sm:text-sm"
+            className="glacier-btn-secondary min-h-[44px] rounded-full px-3 py-2 text-xs font-semibold sm:px-5 sm:text-sm"
           >
             Close
           </button>
@@ -301,15 +301,15 @@ export function ShareAttendanceModal({
             type="button"
             disabled={isEmpty || sharing}
             onClick={() => void handleCopy()}
-            className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition sm:px-4 sm:text-sm ${
+            className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition sm:px-5 sm:text-sm ${
               copyState === "copied"
-                ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                ? "border-[#540012] bg-[#540012] text-white"
+                : "border-[#E5DDD8] bg-white text-[#2B010B] hover:bg-[#FFE7EA]"
             } disabled:cursor-not-allowed disabled:opacity-50`}
           >
             {copyState === "copied" ? (
               <>
-                <Check className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                <Check className="h-4 w-4 shrink-0 text-white" aria-hidden="true" />
                 <span>Copied</span>
               </>
             ) : (
@@ -323,7 +323,7 @@ export function ShareAttendanceModal({
             type="button"
             disabled={isEmpty || sharing}
             onClick={() => void handleConfirmShare()}
-            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-2.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 sm:px-5 sm:text-sm"
+            className="glacier-btn-primary inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 sm:px-5 sm:text-sm"
           >
             <Share2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{sharing ? "Sharing..." : "Share"}</span>

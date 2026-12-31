@@ -370,7 +370,7 @@ export function StaffFormPage() {
       subtitle={
         isEdit
           ? "Update staff profile and designation."
-          : "Create a staff profile and login account."
+          : "New staff profile and login."
       }
       breadcrumbs={[
         { label: "Dashboard", to: "/admin/dashboard" },
@@ -408,8 +408,8 @@ export function StaffFormPage() {
             emailRequired
           />
 
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-base font-semibold text-slate-900">
+          <section className="crm-surface rounded-2xl border p-4 sm:p-5">
+            <h2 className="crm-section-title text-glacier-950">
               Staff Details
             </h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -425,7 +425,7 @@ export function StaffFormPage() {
               <FormInput
                 id="designation"
                 label="Designation"
-                placeholder="e.g. Senior Mathematics Faculty (optional)"
+                placeholder="e.g. Mathematics Faculty"
                 error={errors.designation?.message}
                 {...register("designation")}
               />
@@ -443,7 +443,7 @@ export function StaffFormPage() {
           <div className="flex flex-wrap items-center justify-end gap-3">
             <Link
               to={isEdit && id ? `/admin/staff/${id}` : "/admin/staff"}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Cancel
             </Link>
@@ -452,7 +452,7 @@ export function StaffFormPage() {
               <button
                 type="button"
                 onClick={handleResetForm}
-                className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
                 Reset Form
               </button>
@@ -461,7 +461,7 @@ export function StaffFormPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="glacier-btn-primary min-h-[44px] rounded-xl px-5 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting
                 ? "Saving..."
